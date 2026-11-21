@@ -2,7 +2,9 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import Link from 'next/link';
 import Image from 'next/image';
 import { navLinks } from '@/data/site';
+import { Command } from 'lucide-react';
 import ThemePicker from './ThemePicker';
+import { openCommandPalette } from '@/Components/Effects/CommandPalette';
 
 const sectionId = (href) => href.split('#')[1];
 
@@ -138,6 +140,29 @@ const MobileMenu = ({ open, onClose, activeId }) => {
     );
 };
 
+/** Desktop button that opens the Ctrl/⌘ + K command palette. */
+const CommandTrigger = () => {
+    // decided after mount, so the server and first client render match
+    const [modKey, setModKey] = useState('Ctrl');
+    useEffect(() => {
+        if (/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) setModKey('⌘');
+    }, []);
+
+    return (
+        <button
+            type="button"
+            className="cmdkTrigger"
+            onClick={openCommandPalette}
+            aria-label="Open command menu"
+            title="Quick actions"
+            data-magnetic="0.25"
+        >
+            <Command aria-hidden="true" />
+            <kbd>{modKey}</kbd><kbd>K</kbd>
+        </button>
+    );
+};
+
 const Navbar = () => {
     const [menuOpen, setMenuOpen] = useState(false);
     const { scrolled, hidden, activeId } = useNavScroll();
@@ -157,6 +182,8 @@ const Navbar = () => {
                 </Link>
 
                 <DesktopLinks activeId={activeId} />
+
+                <CommandTrigger />
 
                 <div className="theme-btns">
                     <ThemePicker />

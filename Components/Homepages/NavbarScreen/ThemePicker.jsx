@@ -15,7 +15,7 @@ const themeOptions = [
  * Switches theme with a circle that grows out of the clicked tile, using the
  * View Transitions API where the browser has it (plain switch otherwise).
  */
-const switchTheme = (apply, x, y) => {
+export const switchTheme = (apply, x, y) => {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (!document.startViewTransition || reduceMotion) {
         apply();

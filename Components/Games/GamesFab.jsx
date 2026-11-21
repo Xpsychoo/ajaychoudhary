@@ -23,6 +23,7 @@ const GamesFab = () => {
             <button
                 type="button"
                 className={`fabBtn ${open ? 'active' : ''}`}
+                data-magnetic="0.3"
                 onClick={() => setOpen((v) => !v)}
                 aria-label="Games"
                 aria-expanded={open}

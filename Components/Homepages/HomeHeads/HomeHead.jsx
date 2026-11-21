@@ -6,6 +6,8 @@ import { careerMonths, experience } from '@/data/experience';
 import { projects } from '@/data/projects';
 import { useNow } from '@/utils/experience';
 import { CountUp } from '@/utils/scrollEffects';
+import ScrambleText from '@/Components/Effects/ScrambleText';
+import LocalStatus from '@/Components/Effects/LocalStatus';
 
 const WORDS = ['Frontend Developer', 'App Developer', 'React.js Developer', 'Web Designer'];
 const TYPING_SPEED = 130;
@@ -43,11 +45,14 @@ const HomeHead = () => {
             <div className="row">
                 <div className="col-xl-6 col-md-6 col-sm-12 col-12">
                     <div className="name-box">
+                        <div data-reveal="up">
+                            <LocalStatus />
+                        </div>
                         <div className="hello-text" data-reveal="up">
                             <h5 className="hello">Hello My Name is</h5>
                         </div>
                         <div className="big-text" data-reveal="up" style={{ '--reveal-delay': '120ms' }}>
-                            <h1 className="name text-green">Ajay Kumar</h1>
+                            <ScrambleText as="h1" className="name text-green" text="Ajay Kumar" />
                         </div>
                         <div className="info-text" data-reveal="up" style={{ '--reveal-delay': '240ms' }}>
                             <div className="word">I am a <span className="text-green">{typed}_</span></div>
@@ -81,12 +86,12 @@ const HomeHead = () => {
 
                     <div className="btn-sec" data-reveal="up" style={{ '--reveal-delay': '600ms' }}>
                         <div className="cv-btn">
-                            <Link href="#contact" className="common-btn">Connect Now</Link>
+                            <Link href="#contact" className="common-btn" data-magnetic="0.3">Connect Now</Link>
                         </div>
                     </div>
                 </div>
                 <div className="col-xl-6 col-md-6 col-sm-12 col-12">
-                    <div className="img-sec" data-reveal="zoom" style={{ '--reveal-delay': '200ms' }}>
+                    <div className="img-sec" data-reveal="zoom" data-cursor="Hi 👋" data-cursor-tail="0.35"style={{ '--reveal-delay': '200ms' }}>
                         <div className="img-wrapper">
                             <span className="img-glow" aria-hidden="true" />
                             <Image src="/images/portfolio-portrait.webp" alt="Ajay Choudhary" title="Ajay Choudhary" width={600} height={600} priority />

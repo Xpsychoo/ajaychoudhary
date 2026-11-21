@@ -6,6 +6,7 @@ import Experience from './Experience';
 import MySkills from './MySkills';
 import MyProjects from './MyProjects';
 import ContactUs from './ContactUs';
+import Marquee from '@/Components/Effects/Marquee';
 import { useScrollEffects } from '@/utils/scrollEffects';
 
 const HomeScreen = () => {
@@ -19,6 +20,7 @@ const HomeScreen = () => {
                 <section className="header_sec jumpMenu" id="home">
                     <HomeHead />
                 </section>
+                <Marquee />
                 <section className="homeSecHead jumpMenu" id="whatido">
                     <WhatIDo />
                 </section>

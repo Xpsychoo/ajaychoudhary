@@ -4,6 +4,9 @@ import Footer from '@/Components/Homepages/Footer';
 import HomeScreen from '@/Components/Homepages/HomeScreen';
 import GamesFab from '@/Components/Games/GamesFab';
 import ThemeBackdrop from '@/Components/Homepages/ThemeBackdrop';
+import CommandPalette from '@/Components/Effects/CommandPalette';
+import CustomCursor from '@/Components/Effects/CustomCursor';
+import Terminal from '@/Components/Effects/Terminal';
 import { SITE_URL } from '@/data/site';
 import { careerYears } from '@/data/experience';
 
@@ -38,6 +41,10 @@ export default function Home({ years }) {
         <HomeScreen />
         <Footer />
         <GamesFab />
+        <CommandPalette />
+        <Terminal />
+        <CustomCursor />
+        <div className="filmGrain" aria-hidden="true" />
       </div>
     </>
   );

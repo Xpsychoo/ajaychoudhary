@@ -1,9 +1,64 @@
 import { useEffect, useRef, useState } from 'react';
+import Lenis from 'lenis';
 
 const TILT_SELECTOR = '.serviceCard, .experienceCard, .skillsCard';
 const MAX_TILT = 6; // degrees
+const MAGNET_SELECTOR = '[data-magnetic]';
 
-const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------------------------------- smooth scrolling ---------------------------------- */
+
+let lenis = null;
+
+/** Scrolls to an element (or element id), smoothly when Lenis is running. */
+export const scrollToTarget = (target) => {
+    const el = typeof target === 'string' ? document.getElementById(target) : target;
+    if (!el) return;
+    if (lenis) lenis.scrollTo(el);
+    else el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+};
+
+/** Freezes page scrolling while an overlay (e.g. the command palette) is open. */
+export const setScrollLocked = (locked) => {
+    if (lenis) {
+        if (locked) lenis.stop();
+        else lenis.start();
+    }
+    document.documentElement.classList.toggle('scroll-locked', locked);
+};
+
+/**
+ * Lenis gives wheel / trackpad scrolling a soft, eased glide. It still moves the real
+ * window scroll position, so every `scroll` listener on the page keeps working.
+ * Same-page `#section` links are routed through it too, instead of jumping.
+ */
+const smoothScroll = () => {
+    if (prefersReducedMotion()) return () => {};
+
+    lenis = new Lenis({ duration: 1.15, autoRaf: true });
+
+    const onClick = (e) => {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const link = e.target.closest?.('a[href*="#"]');
+        if (!link || link.target === '_blank') return;
+        const url = new URL(link.href, window.location.href);
+        if (url.origin !== window.location.origin || url.pathname !== window.location.pathname || !url.hash) return;
+        const target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
+        if (!target) return;
+        // capture phase runs before React, and next/link skips navigation for prevented clicks
+        e.preventDefault();
+        lenis.scrollTo(target);
+        window.history.replaceState(window.history.state, '', url.hash);
+    };
+
+    document.addEventListener('click', onClick, true);
+    return () => {
+        document.removeEventListener('click', onClick, true);
+        lenis.destroy();
+        lenis = null;
+    };
+};
 
 /** Adds `is-visible` to every `[data-reveal]` element the first time it scrolls into view. */
 const observeReveals = () => {
@@ -97,10 +152,54 @@ const tiltCards = () => {
     };
 };
 
+/**
+ * Elements with `data-magnetic` lean toward the cursor while it is over them and spring
+ * back when it leaves. The value is the pull strength (default 0.35). Uses the CSS
+ * `translate` property via --mag-x/--mag-y, so it never fights an element's own `transform`.
+ */
+const magneticElements = () => {
+    if (prefersReducedMotion() || !window.matchMedia('(hover: hover)').matches) return () => {};
+
+    let active = null;
+    const release = (el) => {
+        el.style.removeProperty('--mag-x');
+        el.style.removeProperty('--mag-y');
+    };
+
+    const onMove = (e) => {
+        const el = e.target.closest?.(MAGNET_SELECTOR) || null;
+        if (active && active !== el) release(active);
+        active = el;
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        const strength = parseFloat(el.dataset.magnetic) || 0.35;
+        const x = (e.clientX - (rect.left + rect.width / 2)) * strength;
+        const y = (e.clientY - (rect.top + rect.height / 2)) * strength;
+        el.style.setProperty('--mag-x', `${x.toFixed(1)}px`);
+        el.style.setProperty('--mag-y', `${y.toFixed(1)}px`);
+    };
+
+    // pointer left the window entirely
+    const onOut = (e) => {
+        if (!e.relatedTarget && active) {
+            release(active);
+            active = null;
+        }
+    };
+
+    document.addEventListener('pointermove', onMove, { passive: true });
+    document.addEventListener('pointerout', onOut);
+    return () => {
+        document.removeEventListener('pointermove', onMove);
+        document.removeEventListener('pointerout', onOut);
+        if (active) release(active);
+    };
+};
+
 /** Wires up all homepage scroll / pointer effects. Call once, after the sections render. */
 export const useScrollEffects = () => {
     useEffect(() => {
-        const cleanups = [observeReveals(), trackScroll(), tiltCards()];
+        const cleanups = [smoothScroll(), observeReveals(), trackScroll(), tiltCards(), magneticElements()];
         return () => cleanups.forEach((cleanup) => cleanup());
     }, []);
 };

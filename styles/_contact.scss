@@ -264,7 +264,7 @@ $contact-ease: cubic-bezier(0.16, 1, 0.3, 1);
 
     .captchaRow {
         display: grid;
-        grid-template-columns: 170px 1fr;
+        grid-template-columns: minmax(170px, max-content) 1fr;
         gap: 16px;
         align-items: start;
         margin-top: 18px;
@@ -290,6 +290,7 @@ $contact-ease: cubic-bezier(0.16, 1, 0.3, 1);
             font-size: 26px;
             font-weight: 700;
             letter-spacing: 4px;
+            white-space: nowrap;
             color: var(--green-color);
             transform: skewX(-8deg);
         }

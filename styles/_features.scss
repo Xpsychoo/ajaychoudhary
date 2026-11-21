@@ -1,0 +1,558 @@
+/* ============ Film grain, live status pill, pinned projects rail, terminal =============== */
+// Imported after _effects.scss, so $fx-ease / $fx-spring are available.
+
+/* ---------- Film grain overlay (pages/index.js) ---------- */
+// A barely-there noise texture over everything; it jitters a few times a second like film.
+.filmGrain {
+    position: fixed;
+    inset: -50%; // twice the screen, so the jitter never shows an edge
+    z-index: 1500; // over the page, under the command palette / terminal / cursor
+    pointer-events: none;
+    opacity: 0.07;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 180px 180px;
+    animation: grainShift 1s steps(5) infinite;
+}
+
+.main-wrapper.light .filmGrain {
+    opacity: 0.05;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .filmGrain {
+        animation: none;
+    }
+}
+
+@keyframes grainShift {
+    0% { transform: translate(0, 0); }
+    20% { transform: translate(-3%, 2%); }
+    40% { transform: translate(2%, -3%); }
+    60% { transform: translate(-2%, -1%); }
+    80% { transform: translate(3%, 3%); }
+    100% { transform: translate(0, 0); }
+}
+
+/* ---------- Live local-time pill in the hero (Components/Effects/LocalStatus.jsx) ---------- */
+.localStatus {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding: 6px 14px 6px 12px;
+    font-size: 13px;
+    border: 1px solid rgba(41, 165, 135, 0.35);
+    border-radius: 999px;
+    background: rgba(41, 165, 135, 0.08);
+    backdrop-filter: blur(6px);
+
+    b {
+        font-weight: 600;
+        color: var(--green-color);
+    }
+
+    .sep {
+        opacity: 0.5;
+    }
+
+    // green "online" dot with a ripple
+    .pulse {
+        flex: none;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #22c55e;
+        animation: statusPulse 2s ease-out infinite;
+    }
+
+    // night-time in India: an amber dot, no ripple
+    &.asleep .pulse {
+        background: #f5b942;
+        animation: none;
+    }
+}
+
+@keyframes statusPulse {
+    0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
+    70% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+}
+
+/* ---------- Pinned horizontal projects (Components/Homepages/MyProjects.jsx) ---------- */
+// JS sets .projectsPin's height and slides .railTrack; .projectsSticky holds the screen meanwhile.
+.projectsPin {
+    position: relative;
+}
+
+.projectsSticky {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    height: 100vh;
+    padding-top: 64px; // clear the fixed navbar
+
+    > .container {
+        width: 100%;
+    }
+}
+
+.railHead {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 28px;
+
+    .main-head {
+        margin: 0;
+
+        .head {
+            font-size: 48px;
+            text-align: left;
+
+            &::after {
+                margin-left: 0; // underline sits under the left-aligned heading
+            }
+        }
+
+        .sub_head {
+            font-size: 26px;
+            margin-bottom: 0;
+        }
+    }
+}
+
+.railMeta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    padding-bottom: 6px;
+    color: var(--grey-color);
+
+    .railCount {
+        font-size: 18px;
+
+        b {
+            font-size: 40px;
+            font-weight: 700;
+            color: var(--green-color);
+        }
+    }
+
+    .railHint {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+
+        svg {
+            width: 16px;
+            height: 16px;
+            animation: hintNudge 1.6s ease-in-out infinite;
+        }
+    }
+}
+
+.railHead .mobileOnly {
+    display: none;
+}
+
+.railTrack {
+    display: flex;
+    gap: 28px;
+    width: max-content;
+    will-change: transform;
+}
+
+.railItem {
+    flex: none;
+    width: clamp(320px, 32vw, 430px);
+
+    // undo the slider-era card sizing from Styles.scss
+    > .skillsCard {
+        width: 100% !important;
+        height: 100%;
+        margin: 0 !important;
+    }
+}
+
+// big outlined number in the card corner
+.projectCard .railIndex {
+    position: absolute;
+    top: 18px;
+    right: 24px;
+    font-size: 54px;
+    font-weight: 800;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(41, 165, 135, 0.4);
+    pointer-events: none;
+}
+
+.projectCard .card-footer .private {
+    font-size: 13px;
+    font-style: italic;
+    color: var(--grey-color);
+}
+
+// last card: dashed "more on GitHub" tile
+.railEndCard {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 100%;
+    min-height: 300px;
+    padding: 28px;
+    text-align: center;
+    color: inherit;
+    text-decoration: none;
+    border: 2px dashed rgba(41, 165, 135, 0.45);
+    border-radius: 18px;
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+
+    .ghIcon svg {
+        width: 44px;
+        height: 44px;
+        fill: var(--green-color);
+        transition: transform 0.4s $fx-spring;
+    }
+
+    .title {
+        font-size: 22px;
+        font-weight: 600;
+    }
+
+    .sub {
+        font-size: 14px;
+        color: var(--grey-color);
+    }
+
+    &:hover {
+        color: inherit;
+        border-color: var(--green-color);
+        background: rgba(41, 165, 135, 0.08);
+
+        .ghIcon svg {
+            transform: rotate(-10deg) scale(1.12);
+        }
+    }
+}
+
+.railProgress {
+    height: 3px;
+    margin-top: 28px;
+    overflow: hidden;
+    border-radius: 3px;
+    background: rgba(41, 165, 135, 0.15);
+
+    span {
+        display: block;
+        height: 100%;
+        transform-origin: 0 50%;
+        transform: scaleX(var(--rail-progress, 0));
+        background: linear-gradient(90deg, var(--green-color), var(--blue-color));
+    }
+}
+
+// shorter laptop screens: tighten the heading so the cards fit
+@media only screen and (min-width: 768px) and (max-height: 760px) {
+    .railHead {
+        margin-bottom: 16px;
+
+        .main-head .head {
+            font-size: 38px;
+        }
+
+        .main-head .sub_head {
+            font-size: 22px;
+        }
+    }
+
+    .railProgress {
+        margin-top: 16px;
+    }
+}
+
+// phones: no pinning, just a swipeable row that snaps card by card
+@media only screen and (max-width: 767px) {
+    .projectsSticky {
+        position: static;
+        display: block;
+        height: auto;
+        padding-top: 0;
+    }
+
+    .railHead {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 14px;
+
+        .main-head .head {
+            font-size: 30px;
+        }
+
+        .main-head .sub_head {
+            font-size: 20px;
+        }
+
+        .desktopOnly,
+        .railCount {
+            display: none;
+        }
+
+        .mobileOnly {
+            display: inline;
+        }
+    }
+
+    .railMeta {
+        padding-bottom: 0;
+    }
+
+    .projectsRail {
+        // bleed to the screen edges so cards slide in from off-screen
+        margin: 0 -5vw;
+        padding: 6px 5vw 12px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-padding: 0 5vw;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+    }
+
+    .railTrack {
+        gap: 14px;
+    }
+
+    .railItem {
+        width: 82vw;
+        scroll-snap-align: start;
+    }
+
+    .railProgress {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .railMeta .railHint svg {
+        animation: none;
+    }
+}
+
+@keyframes hintNudge {
+    0%,
+    100% { transform: translateX(0); }
+    50% { transform: translateX(5px); }
+}
+
+/* ---------- Terminal (Components/Effects/Terminal.jsx) ---------- */
+// Always dark, whatever the site theme: it's a terminal.
+.terminal {
+    position: fixed;
+    inset: 0;
+    z-index: 2100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(5, 8, 14, 0.55);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease, visibility 0s linear 0.25s;
+
+    &.open {
+        opacity: 1;
+        visibility: visible;
+        transition: opacity 0.25s ease;
+    }
+}
+
+.termWindow {
+    display: flex;
+    flex-direction: column;
+    width: min(780px, 100%);
+    height: min(520px, 80vh);
+    overflow: hidden;
+    font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #d6e2d9;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    background: rgba(13, 17, 23, 0.97);
+    box-shadow: 0 40px 100px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(41, 165, 135, 0.2), 0 0 60px rgba(41, 165, 135, 0.12);
+    transform: translateY(20px) scale(0.96);
+    transition: transform 0.4s $fx-spring;
+
+    .terminal.open & {
+        transform: none;
+    }
+
+    a {
+        color: #79c0ff;
+    }
+
+    .hl { color: #7ee2c5; font-weight: 600; }
+    .dim { color: rgba(214, 226, 217, 0.5); }
+    .err { color: #ff7b72; }
+    .ok { color: #7ee787; }
+    .dir { color: #79c0ff; font-weight: 600; }
+
+    .prompt {
+        color: var(--green-color);
+        font-weight: 600;
+        white-space: nowrap;
+    }
+}
+
+.termBar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: none;
+    height: 38px;
+    padding: 0 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    background: rgba(255, 255, 255, 0.04);
+
+    .lights {
+        display: flex;
+        gap: 8px;
+
+        button,
+        i {
+            display: block;
+            width: 12px;
+            height: 12px;
+            padding: 0;
+            border: 0;
+            border-radius: 50%;
+        }
+
+        .red { background: #ff5f57; }
+        .yellow { background: #febc2e; }
+        .green { background: #28c840; }
+    }
+
+    .termTitle {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 12px;
+        color: rgba(255, 255, 255, 0.45);
+        white-space: nowrap;
+    }
+}
+
+.termBody {
+    flex: 1;
+    padding: 14px 18px 18px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.termLine {
+    margin-bottom: 2px;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.termInput {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+
+    input {
+        flex: 1;
+        min-width: 0;
+        padding: 0;
+        font: inherit;
+        color: inherit;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        caret-color: var(--green-color);
+    }
+}
+
+.termTable {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    column-gap: 24px;
+    row-gap: 2px;
+}
+
+.termBanner {
+    margin-bottom: 8px;
+}
+
+.termWindow .ascii {
+    margin: 0 0 6px;
+    font: inherit;
+    line-height: 1.2;
+    white-space: pre;
+    color: var(--green-color);
+}
+
+.neofetch {
+    display: flex;
+    gap: 24px;
+
+    .swatches {
+        display: flex;
+        gap: 4px;
+        margin-top: 6px;
+
+        i {
+            width: 18px;
+            height: 12px;
+            border-radius: 2px;
+
+            &:nth-child(1) { background: var(--green-color); }
+            &:nth-child(2) { background: var(--blue-color); }
+            &:nth-child(3) { background: rgb(var(--violet-color)); }
+            &:nth-child(4) { background: #ffd166; }
+            &:nth-child(5) { background: #ff7b72; }
+        }
+    }
+}
+
+@media only screen and (max-width: 600px) {
+    .termWindow {
+        height: 75vh;
+        font-size: 12.5px;
+    }
+
+    .termWindow .ascii {
+        font-size: 10px;
+    }
+
+    .termTable {
+        column-gap: 12px;
+    }
+
+    .neofetch {
+        flex-direction: column;
+        gap: 6px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .terminal,
+    .termWindow {
+        transition-duration: 0.01s !important;
+    }
+}

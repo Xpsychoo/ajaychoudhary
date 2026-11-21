@@ -1,0 +1,595 @@
+/* ============ Effects: smooth scroll, magnetic buttons, text scramble, marquee, command palette =============== */
+
+$fx-ease: cubic-bezier(0.16, 1, 0.3, 1);
+$fx-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+/* ---------- Lenis smooth scrolling (utils/scrollEffects.js) ---------- */
+// The library's recommended base rules, minus its iframe rule (that would block the contact map).
+html.lenis,
+html.lenis body {
+    height: auto;
+}
+
+.lenis [data-lenis-prevent] {
+    overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped,
+html.scroll-locked {
+    overflow: hidden;
+}
+
+/* ---------- Magnetic elements: [data-magnetic] ---------- */
+// `translate` is separate from `transform`, so existing hover transforms keep working.
+[data-magnetic] {
+    translate: var(--mag-x, 0px) var(--mag-y, 0px);
+}
+
+// Elements that already declare a transition get `translate` appended to it.
+.main-wrapper .common-btn[data-magnetic] {
+    transition: all 0.7s cubic-bezier(0.3, 0, 0.3, 1), translate 0.45s $fx-ease;
+}
+
+.footer .social-links .social-icon[data-magnetic] {
+    transition: all 0.3s ease-in-out, translate 0.45s $fx-ease;
+}
+
+.gamesFab .fabBtn[data-magnetic] {
+    transition: transform 0.3s ease, translate 0.45s $fx-ease;
+}
+
+/* ---------- Custom cursor (Components/Effects/CustomCursor.jsx) ---------- */
+// The component adds `has-custom-cursor` to <html> only for mouse users without reduced motion.
+html.has-custom-cursor,
+html.has-custom-cursor * {
+    cursor: none !important;
+}
+
+// text fields keep the real caret (the custom cursor hides itself over them)
+html.has-custom-cursor {
+    input:not([type='checkbox']):not([type='radio']):not([type='submit']):not([type='button']),
+    textarea,
+    [contenteditable='true'] {
+        cursor: text !important;
+    }
+}
+
+// A single white blob with mix-blend-mode: difference, so it shows up as the inverse of whatever
+// is under it: light on dark themes, dark on the light theme, and text inside it stays readable.
+// Position comes from the `translate` property (set in JS), so size changes never shift it.
+.cursorBlob {
+    display: none;
+
+    .has-custom-cursor & {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 2500; // above the command palette
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 12px;
+        height: 12px;
+        margin: -6px 0 0 -6px;
+        border-radius: 50%;
+        background: #fff;
+        mix-blend-mode: difference;
+        pointer-events: none;
+        opacity: 0;
+        will-change: translate;
+        transition:
+            width 0.45s $fx-spring,
+            height 0.45s $fx-spring,
+            margin 0.45s $fx-spring,
+            scale 0.25s $fx-ease,
+            opacity 0.3s ease;
+    }
+
+    .cursor-visible & {
+        opacity: 1;
+    }
+
+    .cursor-native & {
+        opacity: 0;
+    }
+
+    // over links and buttons: swells and inverts the text under it
+    &.is-link {
+        width: 48px;
+        height: 48px;
+        margin: -24px 0 0 -24px;
+    }
+
+    // over [data-cursor] elements: a solid brand bubble with a word in it. No inverting here,
+    // so photos (the portrait) and cards keep their real colours.
+    &.has-label {
+        width: 84px;
+        height: 84px;
+        margin: -42px 0 0 -42px;
+        mix-blend-mode: normal;
+        background: linear-gradient(135deg, var(--green-color), var(--blue-color));
+        box-shadow: 0 10px 30px rgba(41, 165, 135, 0.4);
+
+        .cursorLabel {
+            opacity: 1;
+            scale: 1;
+        }
+    }
+
+    &.is-down {
+        scale: 0.8;
+    }
+
+    // thought-bubble dots: a row along the x axis, rotated to face the anchor (JS sets --tail-angle)
+    .cursorTail {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        rotate: var(--tail-angle, 2.2rad);
+        opacity: 0;
+        transition: opacity 0.25s ease;
+
+        i {
+            position: absolute;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--green-color), var(--blue-color));
+            box-shadow: 0 4px 12px rgba(41, 165, 135, 0.35);
+            scale: 0;
+            transition: scale 0.35s $fx-spring;
+
+            // biggest next to the bubble, smallest nearest the face
+            &:nth-child(1) { width: 14px; height: 14px; left: 48px; top: -7px; }
+            &:nth-child(2) { width: 9px; height: 9px; left: 66px; top: -4.5px; transition-delay: 0.05s; }
+            &:nth-child(3) { width: 5px; height: 5px; left: 80px; top: -2.5px; transition-delay: 0.1s; }
+        }
+    }
+
+    &.has-label.has-tail .cursorTail {
+        opacity: var(--tail-opacity, 1);
+
+        i {
+            scale: 1;
+        }
+    }
+}
+
+.cursorLabel {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--pure-white);
+    opacity: 0;
+    scale: 0.5;
+    transition: opacity 0.2s ease, scale 0.35s $fx-spring;
+}
+
+/* ---------- Text scramble (Components/Effects/ScrambleText.jsx) ---------- */
+.scrambleText {
+    .scrambling {
+        color: var(--blue-color);
+        opacity: 0.6;
+    }
+}
+
+/* ---------- Marquee band (Components/Effects/Marquee.jsx) ---------- */
+// Two "tapes" crossing each other between the hero and What I Do.
+.marqueeBand {
+    position: relative;
+    z-index: 3; // same layer as the content sections, above the hero's decoration
+    padding: 56px 0;
+    overflow: hidden;
+    user-select: none;
+}
+
+.marqueeRow {
+    position: relative;
+    // wider than the screen, so the tilted ends and the scroll drift never show an edge
+    width: 140%;
+    margin-left: -20%;
+    padding: 14px 0;
+    overflow: hidden;
+
+    &.solid {
+        z-index: 1;
+        rotate: -2deg;
+        color: var(--pure-white);
+        background: linear-gradient(90deg, var(--green-color), var(--blue-color), rgb(var(--violet-color)));
+        box-shadow: 0 12px 32px rgba(41, 165, 135, 0.3);
+    }
+
+    &.outline {
+        rotate: 2deg;
+        margin-top: -66px; // the tapes cross in the middle of the screen
+        background: rgba(20, 24, 32, 0.92);
+        border-block: 1px solid rgba(41, 165, 135, 0.35);
+
+        .marqueeItem {
+            color: transparent;
+            -webkit-text-stroke: 1.2px var(--light-color);
+        }
+
+        .star {
+            color: var(--green-color);
+            -webkit-text-stroke: 0;
+        }
+    }
+}
+
+.marqueeTrack {
+    display: flex;
+    width: max-content;
+    animation: marqueeScroll 40s linear infinite;
+}
+
+.marqueeRow.reverse .marqueeTrack {
+    animation-direction: reverse;
+    animation-duration: 46s;
+}
+
+.marqueeItem {
+    display: inline-flex;
+    align-items: center;
+    gap: 28px;
+    padding-right: 28px; // on every item (not as a gap), so half the track is exactly one set
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+
+    .star {
+        font-size: 0.7em;
+    }
+}
+
+.marqueeBand:hover .marqueeTrack {
+    animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    // extra drift tied to scroll position (--scroll-y), on top of the constant motion
+    .marqueeRow.solid {
+        translate: calc(var(--scroll-y, 0) * -0.12px) 0;
+    }
+
+    .marqueeRow.outline {
+        translate: calc(var(--scroll-y, 0) * 0.12px) 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .marqueeTrack {
+        animation: none;
+    }
+}
+
+@media only screen and (max-width: 767px) {
+    .marqueeBand {
+        padding: 28px 0;
+    }
+
+    // a phone is too narrow for the tapes to cross, so stack them instead
+    .marqueeRow {
+        padding: 10px 0;
+
+        &.solid {
+            rotate: -1.5deg;
+        }
+
+        &.outline {
+            rotate: 1deg;
+            margin-top: 14px;
+        }
+    }
+
+    .marqueeItem {
+        font-size: 20px;
+        gap: 18px;
+        padding-right: 18px;
+    }
+}
+
+@keyframes marqueeScroll {
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+/* ---------- Navbar button for the command palette ---------- */
+.navbar .cmdkTrigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 34px;
+    margin-right: 12px;
+    padding: 0 10px;
+    font-size: 12px;
+    color: var(--dark-color);
+    border: 1px solid rgba(41, 165, 135, 0.35);
+    border-radius: 999px;
+    background: rgba(41, 165, 135, 0.08);
+    transition: background-color 0.3s ease, border-color 0.3s ease, translate 0.45s $fx-ease;
+
+    svg {
+        width: 15px;
+        height: 15px;
+        margin-right: 2px;
+        color: var(--green-color);
+    }
+
+    kbd {
+        padding: 1px 6px;
+        font-family: inherit;
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1.5;
+        color: inherit;
+        border: 1px solid rgba(35, 41, 50, 0.15);
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.7);
+        box-shadow: 0 1px 0 rgba(35, 41, 50, 0.15);
+    }
+
+    &:hover,
+    &:focus-visible {
+        border-color: var(--green-color);
+        background: rgba(41, 165, 135, 0.16);
+    }
+}
+
+.main-wrapper.dark .navbar .cmdkTrigger {
+    color: var(--light-color);
+
+    kbd {
+        border-color: rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.08);
+        box-shadow: none;
+    }
+}
+
+// keyboard shortcut button only makes sense on desktop
+@media only screen and (max-width: 767px), (hover: none) {
+    .navbar .cmdkTrigger {
+        display: none;
+    }
+}
+
+/* ---------- Command palette (Components/Effects/CommandPalette.jsx) ---------- */
+.cmdk {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 14vh 16px 16px;
+    background: rgba(10, 14, 22, 0.5);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease, visibility 0s linear 0.25s;
+
+    &.open {
+        opacity: 1;
+        visibility: visible;
+        transition: opacity 0.25s ease;
+    }
+
+    kbd {
+        display: inline-flex;
+        align-items: center;
+        margin-right: 3px;
+        padding: 2px 6px;
+        font-family: inherit;
+        font-size: 11px;
+        line-height: 1.4;
+        color: inherit;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.08);
+        box-shadow: none;
+
+        svg {
+            width: 11px;
+            height: 11px;
+        }
+    }
+}
+
+.cmdkPanel {
+    display: flex;
+    flex-direction: column;
+    width: min(600px, 100%);
+    max-height: 70vh;
+    overflow: hidden;
+    color: var(--light-color);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 18px;
+    background: rgba(24, 29, 38, 0.94);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(41, 165, 135, 0.15);
+    backdrop-filter: blur(20px);
+    transform: translateY(-14px) scale(0.97);
+    transition: transform 0.35s $fx-spring;
+
+    .cmdk.open & {
+        transform: none;
+    }
+}
+
+.cmdkSearch {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 18px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+
+    > svg {
+        flex: none;
+        width: 20px;
+        height: 20px;
+        color: var(--green-color);
+    }
+
+    input {
+        flex: 1;
+        min-width: 0;
+        padding: 0;
+        font-size: 17px;
+        color: inherit;
+        border: 0;
+        outline: 0;
+        background: transparent;
+
+        &::placeholder {
+            color: rgba(241, 236, 228, 0.45);
+        }
+    }
+}
+
+.cmdkList {
+    margin: 0;
+    padding: 8px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    list-style: none;
+}
+
+.cmdkGroup {
+    padding: 12px 10px 6px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--grey-color);
+}
+
+.cmdkItem {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+
+    .icon {
+        flex: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        color: var(--green-color);
+        background: rgba(255, 255, 255, 0.06);
+        transition: background-color 0.2s ease, color 0.2s ease;
+
+        svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        // the social icons are filled svgs, not lucide strokes
+        svg:not(.lucide) {
+            fill: currentColor;
+        }
+    }
+
+    .label {
+        flex: 1;
+        font-weight: 500;
+    }
+
+    .trail {
+        flex: none;
+        width: 16px;
+        height: 16px;
+        opacity: 0.55;
+    }
+
+    .go {
+        opacity: 0;
+        transform: translateX(-6px);
+        transition: opacity 0.2s ease, transform 0.25s $fx-ease;
+    }
+
+    &.selected {
+        background: linear-gradient(135deg, rgba(41, 165, 135, 0.24), rgba(0, 166, 222, 0.14));
+        box-shadow: inset 0 0 0 1px rgba(41, 165, 135, 0.35);
+
+        .icon {
+            color: var(--pure-white);
+            background: var(--green-color);
+        }
+
+        .go {
+            opacity: 1;
+            transform: none;
+        }
+    }
+}
+
+.cmdkEmpty {
+    padding: 28px 12px;
+    text-align: center;
+    color: var(--grey-color);
+}
+
+.cmdkFooter {
+    display: flex;
+    gap: 18px;
+    padding: 10px 18px;
+    font-size: 12px;
+    color: var(--grey-color);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+// light theme gets a light panel
+.main-wrapper.light {
+    .cmdkPanel {
+        color: var(--dark-color);
+        border-color: rgba(35, 41, 50, 0.08);
+        background: rgba(255, 255, 255, 0.96);
+        box-shadow: 0 30px 80px rgba(35, 41, 50, 0.25), 0 0 0 1px rgba(41, 165, 135, 0.2);
+    }
+
+    .cmdkSearch,
+    .cmdkFooter {
+        border-color: rgba(35, 41, 50, 0.08);
+    }
+
+    .cmdkSearch input::placeholder {
+        color: rgba(35, 41, 50, 0.4);
+    }
+
+    .cmdkItem .icon {
+        background: rgba(41, 165, 135, 0.1);
+    }
+
+    .cmdk kbd {
+        border-color: rgba(35, 41, 50, 0.15);
+        background: rgba(35, 41, 50, 0.05);
+    }
+}
+
+@media only screen and (max-width: 600px) {
+    .cmdk {
+        padding-top: 10vh;
+    }
+
+    .cmdkFooter {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cmdk,
+    .cmdkPanel {
+        transition-duration: 0.01s !important;
+    }
+}

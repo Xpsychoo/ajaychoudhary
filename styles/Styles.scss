@@ -89,6 +89,9 @@ body {
     font-family: var(--default-font) !important; // default
     // font-family: var(--kanit-font) !important;
     overflow-x: hidden;
+    // `clip` hides sideways overflow without making <body> a scroll container,
+    // which would stop `position: sticky` (the pinned projects rail) from working
+    overflow-x: clip;
 
     .container {
         width: 100%;
@@ -1879,3 +1882,5 @@ svg.lucide {
 @import 'theme-night';
 @import 'theme-scenes';
 @import 'contact';
+@import 'effects';
+@import 'features';
