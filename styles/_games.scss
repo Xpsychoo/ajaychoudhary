@@ -1175,52 +1175,70 @@
         }
     }
 
-    .keyboard {
+    .guessForm {
         width: 100%;
         display: flex;
         flex-direction: column;
-        gap: 6px;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .guessArea {
+        position: relative;
+    }
+
+    // Invisible but real input stretched over the grid: tapping the grid focuses it, which opens the phone keyboard.
+    .guessInput {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        border: 0;
+        opacity: 0;
+        font-size: 16px; // anything smaller makes iOS zoom the page when the input is focused
+        color: transparent;
+        caret-color: transparent;
+        background: transparent;
+        cursor: text;
+
+        &:disabled {
+            pointer-events: none;
+        }
+    }
+
+    .guessTile.caret {
+        border-color: var(--green-color);
+        box-shadow: 0 0 0 3px rgba(41, 165, 135, 0.22);
+    }
+
+    .letterTracker {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
     }
 
     .keyRow {
         display: flex;
         justify-content: center;
-        gap: 5px;
+        gap: 4px;
     }
 
     .key {
-        flex: 0 1 38px;
+        flex: 0 1 28px;
         min-width: 0;
-        height: 48px;
-        padding: 0;
-        border: 0;
-        border-radius: 8px;
+        height: 30px;
+        border-radius: 6px;
         display: flex;
         align-items: center;
         justify-content: center;
+        font-size: 13px;
         font-weight: 600;
         text-transform: uppercase;
         color: var(--dark-color);
-        background: rgba(35, 41, 50, 0.08);
-        transition: background 0.15s ease, transform 0.1s ease;
-
-        svg {
-            width: 20px;
-            height: 20px;
-        }
-
-        &.wide {
-            flex-basis: 58px;
-        }
-
-        &:not(:disabled):active {
-            transform: scale(0.94);
-        }
-
-        &:disabled {
-            cursor: default;
-            opacity: 0.6;
-        }
+        background: rgba(35, 41, 50, 0.07);
+        transition: background 0.2s ease;
 
         &.correct,
         &.present,
@@ -1260,21 +1278,58 @@
 
 @media only screen and (max-width: 600px) {
     .wordGuess {
+        .guessGrid,
+        .guessRow {
+            gap: 5px;
+        }
+
+        // five tiles still fit on a 320px-wide phone
         .guessTile {
-            width: 48px;
-            height: 48px;
+            width: clamp(40px, 13vw, 50px);
+            height: clamp(40px, 13vw, 50px);
             font-size: 22px;
         }
 
         .keyRow {
-            gap: 4px;
+            gap: 3px;
         }
 
         .key {
-            height: 44px;
-            font-size: 14px;
+            height: 26px;
+            font-size: 12px;
         }
     }
+}
+
+.stackTower,
+.packetRunner {
+    .gameCanvas {
+        display: block;
+        width: 100%;
+        border-radius: 14px;
+        background: rgba(41, 165, 135, 0.08);
+        cursor: pointer;
+        touch-action: manipulation; // taps play instantly instead of waiting on double-tap zoom; swipes still scroll
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none; // no "save image" menu on a long press
+        -webkit-tap-highlight-color: transparent;
+
+        &.idle {
+            opacity: 0.7;
+        }
+    }
+}
+
+// the tower is tall, so on short or landscape screens it shrinks to fit the viewport height as well as the width
+.stackTower .gameCanvas {
+    width: min(100%, 320px, calc(62vh * 320 / 440));
+    width: min(100%, 320px, calc(62svh * 320 / 440));
+}
+
+.packetRunner .gameCanvas {
+    width: min(100%, 432px, calc(55vh * 360 / 210));
+    width: min(100%, 432px, calc(55svh * 360 / 210));
 }
 
 .techMerge {

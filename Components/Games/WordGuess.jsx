@@ -1,5 +1,6 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { CornerDownLeft, Delete, Hash, Play, RotateCcw, Timer, Trophy } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { CornerDownLeft, Hash, Keyboard, Play, RotateCcw, Timer, Trophy } from 'lucide-react';
 
 const WORD_LENGTH = 5;
 const MAX_TRIES = 6;
@@ -66,6 +67,8 @@ const WordGuess = () => {
     const [best, setBest] = useState(0);
     const [shake, setShake] = useState(false);
     const [notice, setNotice] = useState('');
+    const [typing, setTyping] = useState(false); // the hidden input has focus, so keystrokes land in the grid
+    const inputRef = useRef(null);
 
     useEffect(() => {
         setBest(readBest());
@@ -84,6 +87,8 @@ const WordGuess = () => {
         return () => clearTimeout(t);
     }, [shake]);
 
+    const focusInput = () => inputRef.current?.focus({ preventScroll: true });
+
     const start = () => {
         setAnswer(pickWord(answer));
         setGuesses([]);
@@ -91,7 +96,9 @@ const WordGuess = () => {
         setNotice('');
         setElapsed(0);
         setStartedAt(Date.now());
-        setStatus('playing');
+        // Render the input now and focus it inside the tap itself: phones only open their keyboard for a focus made during a tap.
+        flushSync(() => setStatus('playing'));
+        focusInput();
     };
 
     const submit = useCallback(() => {
@@ -123,30 +130,38 @@ const WordGuess = () => {
         }
     }, [input, guesses, answer, startedAt, best]);
 
-    const press = useCallback((key) => {
+    // Typing goes through a real <input>, so phone keyboards (which often don't send usable key codes) work too.
+    const onChange = (e) => {
         if (status !== 'playing') return;
-        if (key === 'enter') submit();
-        else if (key === 'backspace') setInput((v) => v.slice(0, -1));
-        else if (/^[a-z]$/.test(key)) setInput((v) => (v.length < WORD_LENGTH ? v + key : v));
-    }, [status, submit]);
+        setInput(e.target.value.toLowerCase().replace(/[^a-z]/g, '').slice(0, WORD_LENGTH));
+        setNotice('');
+    };
 
+    const onSubmit = (e) => {
+        e.preventDefault();
+        if (status === 'playing') submit();
+    };
+
+    // If focus has wandered off the grid on a desktop, the first keystroke still counts and pulls focus back.
     useEffect(() => {
+        if (status !== 'playing') return undefined;
         const onKey = (e) => {
             if (e.ctrlKey || e.metaKey || e.altKey) return;
-            const tag = e.target?.tagName;
-            if (tag === 'INPUT' || tag === 'TEXTAREA' || e.target?.isContentEditable) return;
+            const t = e.target;
+            if (t === inputRef.current || t?.tagName === 'INPUT' || t?.tagName === 'TEXTAREA' || t?.isContentEditable) return;
             const key = e.key.toLowerCase();
-            if (key === 'enter' || key === 'backspace' || /^[a-z]$/.test(key)) {
-                if (status !== 'playing') return;
-                e.preventDefault();
-                press(key);
-            }
+            if (key !== 'enter' && key !== 'backspace' && !/^[a-z]$/.test(key)) return;
+            e.preventDefault();
+            focusInput();
+            if (key === 'enter') submit();
+            else if (key === 'backspace') setInput((v) => v.slice(0, -1));
+            else setInput((v) => (v.length < WORD_LENGTH ? v + key : v));
         };
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
-    }, [press, status]);
+    }, [status, submit]);
 
-    // best colour seen so far for each letter, shown on the on-screen keyboard
+    // best colour seen so far for each letter, shown in the letter tracker
     const keyStates = {};
     guesses.forEach(({ word, result }) => {
         word.split('').forEach((ch, i) => {
@@ -156,7 +171,10 @@ const WordGuess = () => {
 
     const tries = guesses.length;
     let message = `Guess the hidden ${WORD_LENGTH}-letter coding word in ${MAX_TRIES} tries. No time limit, but the clock is running.`;
-    if (status === 'playing') message = notice || `${MAX_TRIES - tries} ${MAX_TRIES - tries === 1 ? 'try' : 'tries'} left`;
+    if (status === 'playing') {
+        const left = `${MAX_TRIES - tries} ${MAX_TRIES - tries === 1 ? 'try' : 'tries'} left`;
+        message = notice || (typing ? `${left}. Type a word and press Enter.` : `${left}. Tap the grid to type.`);
+    }
     if (status === 'won') {
         message = `Solved in ${tries} ${tries === 1 ? 'try' : 'tries'} and ${formatTime(elapsed)}!${elapsed === best ? ' New best time.' : ''}`;
     }
@@ -179,59 +197,74 @@ const WordGuess = () => {
             <div className={`status ${status === 'won' ? 'done' : ''}`} aria-live="polite">{message}</div>
 
             {status !== 'idle' && (
-                <>
-                    <div className="guessGrid" role="grid" aria-label="Your guesses">
-                        {rows.map((row, r) => (
-                            // eslint-disable-next-line react/no-array-index-key
-                            <div key={r} role="row" className={`guessRow ${row.current && shake ? 'shake' : ''}`}>
-                                {Array.from({ length: WORD_LENGTH }, (_, i) => {
-                                    const ch = row.word[i] || '';
-                                    const state = row.result[i] || (ch ? 'filled' : 'empty');
-                                    return (
-                                        <span
-                                            // eslint-disable-next-line react/no-array-index-key
-                                            key={i}
-                                            role="gridcell"
-                                            className={`guessTile ${state}`}
-                                            style={row.done ? { animationDelay: `${i * 90}ms` } : undefined}
-                                            aria-label={ch ? `${ch}${row.done ? `, ${state}` : ''}` : 'empty'}
-                                        >
-                                            {ch}
-                                        </span>
-                                    );
-                                })}
-                            </div>
-                        ))}
+                <form className={`guessForm ${typing ? 'typing' : ''}`} onSubmit={onSubmit}>
+                    <div className="guessArea">
+                        <div className="guessGrid" aria-hidden="true">
+                            {rows.map((row, r) => (
+                                // eslint-disable-next-line react/no-array-index-key
+                                <div key={r} className={`guessRow ${row.current && shake ? 'shake' : ''}`}>
+                                    {Array.from({ length: WORD_LENGTH }, (_, i) => {
+                                        const ch = row.word[i] || '';
+                                        const state = row.result[i] || (ch ? 'filled' : 'empty');
+                                        const caret = row.current && typing && i === Math.min(input.length, WORD_LENGTH - 1);
+                                        return (
+                                            <span
+                                                // eslint-disable-next-line react/no-array-index-key
+                                                key={i}
+                                                className={`guessTile ${state} ${caret ? 'caret' : ''}`}
+                                                style={row.done ? { animationDelay: `${i * 90}ms` } : undefined}
+                                            >
+                                                {ch}
+                                            </span>
+                                        );
+                                    })}
+                                </div>
+                            ))}
+                        </div>
+
+                        {/* Invisible input laid over the grid: tapping the grid focuses it and opens the device keyboard. */}
+                        <input
+                            ref={inputRef}
+                            className="guessInput"
+                            value={input}
+                            onChange={onChange}
+                            onFocus={() => setTyping(true)}
+                            onBlur={() => setTyping(false)}
+                            disabled={status !== 'playing'}
+                            maxLength={WORD_LENGTH}
+                            aria-label={`Your guess, ${WORD_LENGTH} letters`}
+                            autoComplete="off"
+                            autoCapitalize="off"
+                            autoCorrect="off"
+                            spellCheck={false}
+                            enterKeyHint="enter"
+                        />
                     </div>
 
-                    <div className="keyboard" aria-label="Keyboard">
-                        {KEY_ROWS.map((row, r) => (
+                    {status === 'playing' && (
+                        <div className="btnRow">
+                            {!typing && (
+                                <button type="button" className="gameBtn ghost" onClick={focusInput}>
+                                    <Keyboard aria-hidden="true" /> Type
+                                </button>
+                            )}
+                            {/* preventDefault on mousedown keeps focus in the input, so the phone keyboard stays up */}
+                            <button type="submit" className="gameBtn" onMouseDown={(e) => e.preventDefault()}>
+                                <CornerDownLeft aria-hidden="true" /> Guess
+                            </button>
+                        </div>
+                    )}
+
+                    <div className="letterTracker" aria-hidden="true">
+                        {KEY_ROWS.map((row) => (
                             <div key={row} className="keyRow">
-                                {r === 2 && (
-                                    <button type="button" className="key wide" onClick={() => press('enter')} disabled={status !== 'playing'} aria-label="Enter">
-                                        <CornerDownLeft aria-hidden="true" />
-                                    </button>
-                                )}
                                 {row.split('').map((ch) => (
-                                    <button
-                                        key={ch}
-                                        type="button"
-                                        className={`key ${keyStates[ch] || ''}`}
-                                        onClick={() => press(ch)}
-                                        disabled={status !== 'playing'}
-                                    >
-                                        {ch}
-                                    </button>
+                                    <span key={ch} className={`key ${keyStates[ch] || ''}`}>{ch}</span>
                                 ))}
-                                {r === 2 && (
-                                    <button type="button" className="key wide" onClick={() => press('backspace')} disabled={status !== 'playing'} aria-label="Delete letter">
-                                        <Delete aria-hidden="true" />
-                                    </button>
-                                )}
                             </div>
                         ))}
                     </div>
-                </>
+                </form>
             )}
 
             {status !== 'playing' && (

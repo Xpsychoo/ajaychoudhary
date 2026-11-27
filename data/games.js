@@ -1,4 +1,4 @@
-import { Brain, Bug, CircleHelp, Combine, Grid3x3, Keyboard, Lightbulb, Puzzle, Shuffle, SpellCheck, Worm, Zap } from 'lucide-react';
+import { Brain, Bug, CircleHelp, Combine, Grid3x3, Keyboard, Layers, Lightbulb, Puzzle, Send, Shuffle, SpellCheck, Worm, Zap } from 'lucide-react';
 
 /** Each game lives at /games/<slug>. Add a page in pages/games/ and an entry here to list a new one. */
 export const games = [
@@ -85,5 +85,19 @@ export const games = [
         Icon: Combine,
         tagline: 'Idea to unicorn',
         description: 'Merge matching neighbours to climb from Idea to Big Tech. Moving a tile drops in two more, so plan ahead.',
+    },
+    {
+        slug: 'stack-tower',
+        name: 'Stack Overflow Tower',
+        Icon: Layers,
+        tagline: 'Build the tallest stack',
+        description: 'Drop each layer of the tech stack onto the one below. Any overhang gets cut off, so time it perfectly.',
+    },
+    {
+        slug: 'packet-runner',
+        name: 'Packet Runner',
+        Icon: Send,
+        tagline: 'Endless network run',
+        description: 'Jump the firewalls, slip under the lag spikes and grab bits for bonus points. It speeds up the farther you go.',
     },
 ];
