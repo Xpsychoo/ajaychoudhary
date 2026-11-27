@@ -1109,6 +1109,174 @@
     }
 }
 
+.wordGuess {
+    --wg-correct: var(--green-color);
+    --wg-present: #e0a100;
+    --wg-absent: #8f9bab;
+
+    .scoreBoard .score strong {
+        font-variant-numeric: tabular-nums;
+    }
+
+    .guessGrid {
+        display: grid;
+        gap: 6px;
+    }
+
+    .guessRow {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 6px;
+
+        &.shake {
+            animation: padShake 0.3s ease;
+        }
+    }
+
+    .guessTile {
+        width: 54px;
+        height: 54px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 26px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: var(--dark-color);
+        border: 2px solid rgba(35, 41, 50, 0.12);
+        background: rgba(35, 41, 50, 0.03);
+        transition: border-color 0.15s ease;
+
+        &.filled {
+            border-color: var(--green-color);
+            animation: tileBump 0.12s ease-out;
+        }
+
+        &.correct,
+        &.present,
+        &.absent {
+            color: var(--pure-white);
+            border-color: transparent;
+            animation: tileFlip 0.45s ease-out both;
+        }
+
+        &.correct {
+            background: var(--wg-correct);
+        }
+
+        &.present {
+            background: var(--wg-present);
+        }
+
+        &.absent {
+            background: var(--wg-absent);
+        }
+    }
+
+    .keyboard {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .keyRow {
+        display: flex;
+        justify-content: center;
+        gap: 5px;
+    }
+
+    .key {
+        flex: 0 1 38px;
+        min-width: 0;
+        height: 48px;
+        padding: 0;
+        border: 0;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        text-transform: uppercase;
+        color: var(--dark-color);
+        background: rgba(35, 41, 50, 0.08);
+        transition: background 0.15s ease, transform 0.1s ease;
+
+        svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        &.wide {
+            flex-basis: 58px;
+        }
+
+        &:not(:disabled):active {
+            transform: scale(0.94);
+        }
+
+        &:disabled {
+            cursor: default;
+            opacity: 0.6;
+        }
+
+        &.correct,
+        &.present,
+        &.absent {
+            color: var(--pure-white);
+        }
+
+        &.correct {
+            background: var(--wg-correct);
+        }
+
+        &.present {
+            background: var(--wg-present);
+        }
+
+        &.absent {
+            background: var(--wg-absent);
+        }
+    }
+}
+
+@keyframes tileBump {
+    50% {
+        transform: scale(1.08);
+    }
+}
+
+@keyframes tileFlip {
+    0% {
+        transform: rotateX(90deg);
+    }
+
+    100% {
+        transform: none;
+    }
+}
+
+@media only screen and (max-width: 600px) {
+    .wordGuess {
+        .guessTile {
+            width: 48px;
+            height: 48px;
+            font-size: 22px;
+        }
+
+        .keyRow {
+            gap: 4px;
+        }
+
+        .key {
+            height: 44px;
+            font-size: 14px;
+        }
+    }
+}
+
 .techMerge {
     // one colour per tier, shared by the board tiles and the merge chain
     .lvl-1 { --tier: #8f9bab; }

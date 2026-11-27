@@ -1,4 +1,4 @@
-import { Brain, Bug, CircleHelp, Combine, Grid3x3, Keyboard, Lightbulb, Puzzle, Shuffle, Worm, Zap } from 'lucide-react';
+import { Brain, Bug, CircleHelp, Combine, Grid3x3, Keyboard, Lightbulb, Puzzle, Shuffle, SpellCheck, Worm, Zap } from 'lucide-react';
 
 /** Each game lives at /games/<slug>. Add a page in pages/games/ and an entry here to list a new one. */
 export const games = [
@@ -71,6 +71,13 @@ export const games = [
         Icon: Shuffle,
         tagline: '60-second word hunt',
         description: 'Unscramble coding words against the clock. Stuck? Grab a hint or skip to the next one.',
+    },
+    {
+        slug: 'word-guess',
+        name: 'Word Guess',
+        Icon: SpellCheck,
+        tagline: 'Five letters, six tries',
+        description: 'Crack the hidden 5-letter coding word. Coloured tiles tell you how close you are. No time limit, but the clock tracks your solve time.',
     },
     {
         slug: 'tech-merge',
