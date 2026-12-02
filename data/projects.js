@@ -105,6 +105,18 @@ export const projects = [
             'YouTube API key never reaches the browser.',
     },
     {
+        name: 'Live TV',
+        category: 'IPTV Player · Personal Project',
+        link: 'https://live-tvxaj.netlify.app/',
+        tech: ['Next.js', 'TypeScript', 'hls.js', 'Netlify Functions', 'PWA'],
+        description:
+            'A live TV player for the web: paste any M3U playlist or stream URL and watch free ' +
+            'channels on a phone, laptop or TV. Checks which channels are online, shows a now-and-next program ' +
+            'guide, and has TV-style channel numbers with a remote-friendly grid. Also includes ' +
+            'picture-in-picture, quality and audio pickers, and an ambient glow. A serverless proxy unblocks ' +
+            'streams the browser would refuse, and it installs as an app.',
+    },
+    {
         name: 'AppBucket',
         category: 'Mini Apps Suite · Personal Project',
         link: 'https://appsbucket.netlify.app',
