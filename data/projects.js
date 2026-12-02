@@ -107,8 +107,8 @@ export const projects = [
     {
         name: 'Live TV',
         category: 'IPTV Player · Personal Project',
-        link: 'https://live-tvxaj.netlify.app/',
-        tech: ['Next.js', 'TypeScript', 'hls.js', 'Netlify Functions', 'PWA'],
+        link: 'https://live-tvxaj.vercel.app/',
+        tech: ['Next.js', 'TypeScript', 'hls.js', 'Vercel Functions', 'PWA'],
         description:
             'A live TV player for the web: paste any M3U playlist or stream URL and watch free ' +
             'channels on a phone, laptop or TV. Checks which channels are online, shows a now-and-next program ' +
