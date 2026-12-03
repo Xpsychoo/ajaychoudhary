@@ -129,6 +129,17 @@ export const projects = [
             'and installs as an app.',
     },
     {
+        name: 'Kharcha',
+        category: 'Expense Tracker · Personal Project',
+        link: 'https://kharcha-khata-book.vercel.app/',
+        tech: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Vitest', 'PWA'],
+        description:
+            'A private expense tracker: add expenses for any date, tag events like a wedding or New Year, and see ' +
+            'what you spend each week, month and year with charts, a calendar heatmap, budgets and plain-language ' +
+            'insights. Paste a bank SMS to fill in an expense, set monthly repeats for rent and EMIs, and export to ' +
+            'CSV. Everything stays on the device and it works offline.',
+    },
+    {
         name: 'AppBucket',
         category: 'Mini Apps Suite · Personal Project',
         link: 'https://appsbucket.netlify.app',
