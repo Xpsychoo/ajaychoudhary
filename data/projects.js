@@ -117,6 +117,18 @@ export const projects = [
             'streams the browser would refuse, and it installs as an app.',
     },
     {
+        name: 'SnapSplit',
+        category: 'Bill Splitter · Personal Project',
+        link: 'https://snap-split-exp.vercel.app/',
+        tech: ['Next.js', 'TypeScript', 'tesseract.js (OCR)', 'Web Workers', 'PWA'],
+        description:
+            'Photograph a restaurant bill and SnapSplit reads the items, GST and service charge right on the ' +
+            'phone, with no server or AI subscription. Tap who had each dish and it splits everything to the ' +
+            'paisa, with tax shared by what each person ordered. Everyone gets a UPI QR code for their exact ' +
+            'share, and the whole bill travels inside a WhatsApp link, so nothing is uploaded. Works offline ' +
+            'and installs as an app.',
+    },
+    {
         name: 'AppBucket',
         category: 'Mini Apps Suite · Personal Project',
         link: 'https://appsbucket.netlify.app',
