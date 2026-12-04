@@ -1514,6 +1514,36 @@ html {
 // fixed social icons stay above the content sections (which have z-index: 3)
 .footer {
     z-index: 997;
+
+    .social-links {
+        flex-wrap: wrap;
+        row-gap: 8px;
+    }
+
+    // "Buy me a chai" pill next to the social icons
+    .chai-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 36px;
+        padding: 0 16px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #ffb347, #ff7a3d);
+        color: #2a1606;
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+        box-shadow: rgba(255, 122, 61, 0.3) 0px 4px 14px;
+        transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+
+        &:hover,
+        &:focus-visible {
+            color: #2a1606;
+            transform: translateY(-3px);
+            box-shadow: rgba(255, 122, 61, 0.45) 0px 8px 20px;
+        }
+    }
 }
 
 @media only screen and (max-width: 600px) {

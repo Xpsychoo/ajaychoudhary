@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { socialLinks } from '@/data/site';
+import { socialLinks, SUPPORT_URL } from '@/data/site';
 
 const Footer = () => (
     <footer className="footer">
@@ -12,6 +12,9 @@ const Footer = () => (
                     </Link>
                 </div>
             ))}
+            <a className="chai-btn" href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" data-magnetic="0.2">
+                <span aria-hidden="true">☕</span> Buy me a chai
+            </a>
         </div>
     </footer>
 );

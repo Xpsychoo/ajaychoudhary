@@ -5,6 +5,7 @@ import FacebookIcon from '@/Components/Svg/FacebookIcon';
 import InstaGramIcon from '@/Components/Svg/InstaGramIcon';
 
 export const SITE_URL = 'https://ajaychoudhary.netlify.app';
+export const SUPPORT_URL = 'https://buymeachai.in/kumarajay27';
 
 export const navLinks = [
     { href: '/#home', label: 'Home' },
