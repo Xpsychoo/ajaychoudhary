@@ -117,6 +117,18 @@ export const projects = [
             'streams the browser would refuse, and it installs as an app.',
     },
     {
+        name: 'Live Radio',
+        category: 'Internet Radio · Personal Project',
+        link: 'https://cloudradio.vercel.app/',
+        tech: ['Next.js', 'TypeScript', 'hls.js', 'Media Session API', 'PWA'],
+        description:
+            'Thousands of live radio stations from around the world, free in the browser. Search by name, ' +
+            'filter by genre and pick a country from a searchable list that starts on your own country. ' +
+            'A full-screen player with retro radio and turntable skins changes station with a swipe, drag or ' +
+            'arrow key, and works with lock-screen controls. Share any station as a link with its own preview ' +
+            'card; favorites, recent stations and filters are remembered, and it installs as an app.',
+    },
+    {
         name: 'SnapSplit',
         category: 'Bill Splitter · Personal Project',
         link: 'https://snap-split-exp.vercel.app/',
