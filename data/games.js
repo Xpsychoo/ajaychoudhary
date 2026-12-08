@@ -1,4 +1,4 @@
-import { Brain, Bug, CircleHelp, Combine, Grid3x3, Keyboard, Layers, Lightbulb, Puzzle, Send, Shuffle, SpellCheck, Worm, Zap } from 'lucide-react';
+import { Brain, Bug, CircleHelp, Combine, Grid3x3, Keyboard, Layers, Lightbulb, Puzzle, Send, Shuffle, SpellCheck, Swords, Worm, Zap } from 'lucide-react';
 
 /** Each game lives at /games/<slug>. Add a page in pages/games/ and an entry here to list a new one. */
 export const games = [
@@ -99,5 +99,12 @@ export const games = [
         Icon: Send,
         tagline: 'Endless network run',
         description: 'Jump the firewalls, slip under the lag spikes and grab bits for bonus points. It speeds up the farther you go.',
+    },
+    {
+        slug: 'battle-arena',
+        name: 'Battle Arena',
+        Icon: Swords,
+        tagline: 'Physics battle simulator',
+        description: 'Add fighters with flags, emoji or your own pictures, tweak the physics and watch them collide. Battle, Ring Escape and Sumo modes.',
     },
 ];
