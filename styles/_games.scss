@@ -2267,3 +2267,694 @@
         }
     }
 }
+
+/* ---------- Deploy Rush (multiplayer dice race) ---------- */
+
+.gameCard.deployRush {
+    max-width: 620px;
+
+    &.playing {
+        max-width: 1000px;
+        align-items: stretch;
+    }
+
+    .modeSwitch {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .gameBtn:disabled {
+        opacity: 0.5;
+        transform: none;
+    }
+
+    .gameBtn.ghost {
+        color: var(--green-color);
+        background: rgba(41, 165, 135, 0.12);
+    }
+
+    .drIntro {
+        margin: -4px 0 0;
+        text-align: center;
+        font-size: 15px;
+        color: #5b6470;
+    }
+
+    .drInput {
+        width: 100%;
+        min-width: 0;
+        height: 36px;
+        padding: 4px 10px;
+        border: 1px solid rgba(35, 41, 50, 0.14);
+        border-radius: 8px;
+        font-size: 15px;
+        color: var(--dark-color);
+        background: var(--pure-white);
+
+        &:focus {
+            outline: 2px solid rgba(41, 165, 135, 0.45);
+            border-color: var(--green-color);
+        }
+
+        &:disabled {
+            opacity: 0.5;
+        }
+
+        &.code {
+            height: 44px;
+            text-align: center;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        }
+    }
+
+    .drField {
+        width: 100%;
+        max-width: 320px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    .drSeg {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px;
+
+        > span {
+            min-width: 110px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        button {
+            padding: 4px 12px;
+            border: 0;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--dark-color);
+            background: rgba(35, 41, 50, 0.06);
+
+            &.active {
+                color: var(--pure-white);
+                background: var(--green-color);
+            }
+
+            &:disabled {
+                cursor: default;
+            }
+        }
+
+        &.tight {
+            flex: none;
+            flex-wrap: nowrap;
+        }
+    }
+
+    .drOptions {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 14px;
+        border-radius: 14px;
+        background: rgba(35, 41, 50, 0.035);
+    }
+
+    .drSeats {
+        width: 100%;
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+
+        li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 10px;
+            border-radius: 12px;
+            background: rgba(35, 41, 50, 0.035);
+
+            &.off,
+            &.open {
+                opacity: 0.6;
+            }
+
+            &.mine {
+                box-shadow: inset 0 0 0 2px rgba(41, 165, 135, 0.4);
+            }
+        }
+
+        .dot {
+            flex: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+        }
+
+        .who {
+            flex: 1;
+            min-width: 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+
+            svg {
+                flex: none;
+                width: 16px;
+                height: 16px;
+                color: #6c757d;
+            }
+
+            em {
+                font-style: normal;
+                color: var(--green-color);
+            }
+        }
+
+        .tag {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--green-color);
+        }
+    }
+
+    .drRules {
+        width: 100%;
+        font-size: 14px;
+        color: #5b6470;
+
+        summary {
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--green-color);
+        }
+
+        ul {
+            margin: 8px 0 0;
+            padding-left: 20px;
+            line-height: 1.6;
+        }
+    }
+
+    .drOnline {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .drOnlineBox {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        padding: 16px;
+        border-radius: 14px;
+        text-align: center;
+        background: rgba(35, 41, 50, 0.035);
+
+        h3 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        p {
+            margin: 0;
+            font-size: 14px;
+            color: #5b6470;
+        }
+
+        .gameBtn {
+            margin-top: auto;
+        }
+    }
+
+    .drError {
+        margin: 0;
+        padding: 8px 14px;
+        border-radius: 10px;
+        font-size: 14px;
+        color: #c4383d;
+        background: rgba(229, 72, 77, 0.08);
+    }
+
+    .drCode {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+
+        > span {
+            font-size: 13px;
+            color: #6c757d;
+        }
+
+        strong {
+            font-size: 40px;
+            line-height: 1;
+            letter-spacing: 0.25em;
+            padding-left: 0.25em;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            color: var(--green-color);
+        }
+    }
+
+    .drSmallBtn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 12px;
+        border: 0;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--green-color);
+        background: rgba(41, 165, 135, 0.12);
+
+        svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        &.danger {
+            color: #e5484d;
+            background: rgba(229, 72, 77, 0.1);
+        }
+    }
+
+    .drBtnRow {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+
+        &.small {
+            justify-content: flex-start;
+            gap: 8px;
+        }
+    }
+
+    /* ---- playing ---- */
+
+    .drStage {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 280px;
+        gap: 18px;
+        align-items: start;
+    }
+
+    .drBoardWrap {
+        position: relative;
+        width: min(100%, 74vh);
+        width: min(100%, 74svh);
+        margin: 0 auto;
+    }
+
+    .drBoard {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 16px;
+        background: rgba(41, 165, 135, 0.06);
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+
+        .drTrack {
+            stroke: rgba(35, 41, 50, 0.16);
+            stroke-width: 5;
+            stroke-linecap: round;
+        }
+
+        .drPreview {
+            fill: none;
+            stroke-width: 5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-dasharray: 2 8;
+            opacity: 0.85;
+            pointer-events: none;
+        }
+
+        .drNode {
+            fill: var(--pure-white);
+            stroke: rgba(35, 41, 50, 0.25);
+            stroke-width: 1.5;
+        }
+
+        .drGoal {
+            circle {
+                fill: var(--green-color);
+                stroke: rgba(41, 165, 135, 0.3);
+                stroke-width: 8;
+            }
+
+            text {
+                fill: var(--pure-white);
+                font: 800 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+                text-anchor: middle;
+                dominant-baseline: middle;
+            }
+        }
+
+        .drFirewall {
+            stroke: #a8292d;
+            stroke-width: 1.5;
+        }
+
+        .drPlace {
+            fill: rgba(224, 161, 0, 0.35);
+            stroke: #e0a100;
+            stroke-width: 2;
+            cursor: pointer;
+            animation: drPulse 1.1s ease-in-out infinite;
+        }
+
+        .drDest {
+            fill: rgba(41, 165, 135, 0.18);
+            stroke: var(--green-color);
+            stroke-width: 2.5;
+            stroke-dasharray: 4 3;
+            cursor: pointer;
+            pointer-events: all;
+
+            &:hover {
+                fill: rgba(41, 165, 135, 0.35);
+            }
+
+            &.capture {
+                fill: rgba(229, 72, 77, 0.2);
+                stroke: #e5484d;
+            }
+
+            &.grab {
+                fill: rgba(224, 161, 0, 0.25);
+                stroke: #e0a100;
+            }
+
+            &.goal {
+                fill: rgba(41, 165, 135, 0.25);
+                stroke-width: 3;
+            }
+        }
+
+        .drPawn {
+            pointer-events: none;
+
+            .body {
+                stroke: var(--pure-white);
+                stroke-width: 2.5;
+                filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.25));
+            }
+
+            .halo {
+                fill: none;
+                stroke-width: 2.5;
+                opacity: 0.6;
+                animation: drPulse 1s ease-in-out infinite;
+            }
+
+            &.pickable {
+                pointer-events: all;
+                cursor: pointer;
+            }
+
+            &.selected .halo {
+                opacity: 1;
+                stroke-width: 3.5;
+                animation: none;
+            }
+        }
+    }
+
+    .drWinner {
+        position: absolute;
+        inset: 0;
+        border-radius: 16px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 20px;
+        text-align: center;
+        background: rgba(255, 255, 255, 0.82);
+        backdrop-filter: blur(3px);
+        animation: popupIn 0.35s ease-out;
+
+        > svg {
+            width: 44px;
+            height: 44px;
+            color: #e0a100;
+        }
+
+        .title {
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .sub {
+            font-size: 15px;
+            color: #5b6470;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+    }
+
+    .drSide {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .drRoomTag {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 14px;
+        color: #5b6470;
+
+        > svg {
+            width: 16px;
+            height: 16px;
+            color: var(--green-color);
+        }
+
+        b {
+            letter-spacing: 0.15em;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            color: var(--dark-color);
+        }
+    }
+
+    .drPlayers {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+
+        li {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 10px;
+            border-radius: 12px;
+            border: 2px solid transparent;
+            background: rgba(35, 41, 50, 0.04);
+            transition: border-color 0.2s ease, background 0.2s ease;
+
+            &.turn {
+                border-color: var(--pc);
+                background: color-mix(in srgb, var(--pc) 10%, transparent);
+            }
+        }
+
+        .dot {
+            flex: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--pc);
+        }
+
+        .nm {
+            flex: 1;
+            min-width: 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: 500;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+
+            svg {
+                flex: none;
+                width: 14px;
+                height: 14px;
+                color: #6c757d;
+            }
+
+            em {
+                font-style: normal;
+                color: var(--green-color);
+            }
+        }
+
+        .home {
+            display: inline-flex;
+            gap: 3px;
+
+            i {
+                width: 9px;
+                height: 9px;
+                border-radius: 50%;
+                border: 2px solid var(--pc);
+
+                &.on {
+                    background: var(--pc);
+                }
+            }
+        }
+    }
+
+    .drDieBox {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 12px;
+        border-radius: 14px;
+        background: rgba(35, 41, 50, 0.04);
+    }
+
+    .drDie {
+        flex: none;
+        width: 64px;
+        height: 64px;
+
+        rect {
+            fill: var(--pure-white);
+            stroke-width: 3;
+        }
+
+        circle {
+            fill: var(--dark-color);
+        }
+
+        &.rolling {
+            animation: drShake 0.12s linear infinite;
+        }
+    }
+
+    .drDieText {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+
+        .hint {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 500;
+        }
+
+        .gameBtn {
+            align-self: flex-start;
+            padding: 8px 20px;
+        }
+    }
+
+    .drLog {
+        list-style: none;
+        margin: 0;
+        padding: 10px 12px;
+        min-height: 60px;
+        border-radius: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        font-size: 13px;
+        color: #5b6470;
+        background: rgba(35, 41, 50, 0.04);
+
+        li {
+            padding-left: 10px;
+            border-left: 3px solid var(--lc);
+            animation: popupIn 0.25s ease-out;
+        }
+    }
+}
+
+@keyframes drPulse {
+    0%,
+    100% {
+        opacity: 0.5;
+    }
+
+    50% {
+        opacity: 1;
+    }
+}
+
+@keyframes drShake {
+    0% { transform: rotate(-8deg); }
+    50% { transform: rotate(8deg); }
+    100% { transform: rotate(-8deg); }
+}
+
+@media only screen and (max-width: 900px) {
+    .gameCard.deployRush .drStage {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media only screen and (max-width: 600px) {
+    .gameCard.deployRush {
+        .drOnline {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .drSeats li {
+            flex-wrap: wrap;
+
+            .drInput {
+                flex: 1;
+                min-width: 120px;
+                width: auto;
+            }
+        }
+
+        .drSeg > span {
+            min-width: 100%;
+        }
+
+        .drCode strong {
+            font-size: 32px;
+        }
+    }
+}

@@ -1,4 +1,4 @@
-import { Brain, Bug, CircleHelp, Combine, Grid3x3, Keyboard, Layers, Lightbulb, Puzzle, Send, Shuffle, SpellCheck, Swords, Worm, Zap } from 'lucide-react';
+import { Brain, Bug, CircleHelp, Combine, Dices, Grid3x3, Keyboard, Layers, Lightbulb, Puzzle, Send, Shuffle, SpellCheck, Swords, Worm, Zap } from 'lucide-react';
 
 /** Each game lives at /games/<slug>. Add a page in pages/games/ and an entry here to list a new one. */
 export const games = [
@@ -106,5 +106,12 @@ export const games = [
         Icon: Swords,
         tagline: 'Physics battle simulator',
         description: 'Add fighters with flags, emoji or your own pictures, tweak the physics and watch them collide. Battle, Ring Escape and Sumo modes.',
+    },
+    {
+        slug: 'deploy-rush',
+        name: 'Deploy Rush',
+        Icon: Dices,
+        tagline: 'Multiplayer dice race',
+        description: 'Race your pawns to PROD and drop firewalls in your rivals’ way. 2–4 players on one screen or online on separate devices, with bots for empty seats.',
     },
 ];
