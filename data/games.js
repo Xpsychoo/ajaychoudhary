@@ -1,4 +1,4 @@
-import { Brain, Bug, CircleHelp, Combine, Dices, Grid3x3, Keyboard, Layers, Lightbulb, Puzzle, Send, Shuffle, SpellCheck, Swords, Worm, Zap } from 'lucide-react';
+import { Brain, Bug, ChessKnight, CircleHelp, Combine, Dices, Grid3x3, Keyboard, Layers, Lightbulb, Puzzle, Send, Shuffle, SpellCheck, Swords, Worm, Zap } from 'lucide-react';
 
 /** Each game lives at /games/<slug>. Add a page in pages/games/ and an entry here to list a new one. */
 export const games = [
@@ -113,5 +113,12 @@ export const games = [
         Icon: Dices,
         tagline: 'Multiplayer dice race',
         description: 'Race your pawns to PROD and drop firewalls in your rivals’ way. 2–4 players on one screen or online on separate devices, with bots for empty seats.',
+    },
+    {
+        slug: 'chess',
+        name: 'Chess',
+        Icon: ChessKnight,
+        tagline: 'Bot, local or online',
+        description: 'Full-rules chess with optional clocks. Take on the bot at three levels, pass the phone to a friend, or play online on separate devices.',
     },
 ];
