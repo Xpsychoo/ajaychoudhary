@@ -1,0 +1,671 @@
+/* ==========================================================================
+   Arcade skin for the classic games: a dark neon card with its own accent per
+   game, the same in every site theme. Chess and Neon Keys have their own files.
+   The game styles in _games.scss read the tokens defined here
+   (--acc, --acc2, --acc-rgb, --acc-deep, --gm-text, --gm-muted, --gm-ink, --gm-surface).
+   ========================================================================== */
+
+// accent, second accent (r, g, b) for each game
+$arcade-games: (
+    ticTacToe: ((45, 226, 166), (56, 189, 248)),
+    memoryMatch: ((167, 139, 250), (244, 114, 182)),
+    bugSmash: ((163, 230, 53), (250, 204, 21)),
+    codeSnake: ((52, 211, 153), (250, 204, 21)),
+    speedTyper: ((251, 191, 36), (56, 189, 248)),
+    patternRecall: ((244, 114, 182), (56, 189, 248)),
+    reactionTime: ((52, 211, 153), (56, 189, 248)),
+    numberSlide: ((251, 146, 60), (250, 204, 21)),
+    devQuiz: ((129, 140, 248), (56, 189, 248)),
+    wordUnscramble: ((250, 204, 21), (244, 114, 182)),
+    wordGuess: ((52, 211, 153), (56, 189, 248)),
+    techMerge: ((56, 189, 248), (167, 139, 250)),
+    stackTower: ((232, 121, 249), (56, 189, 248)),
+    packetRunner: ((34, 211, 238), (167, 139, 250)),
+    battleArena: ((251, 113, 133), (251, 191, 36)),
+    deployRush: ((45, 212, 191), (56, 189, 248)),
+);
+
+@function rgb-of($list) {
+    @return rgb(nth($list, 1), nth($list, 2), nth($list, 3));
+}
+
+$arc: '.main-wrapper .gameCard:not(.chess):not(.neonKeys)';
+
+// tokens with sensible defaults for any game card
+.gameCard {
+    --acc-rgb: 41, 165, 135;
+    --acc: rgb(41, 165, 135);
+    --acc2: rgb(0, 166, 222);
+    --acc-deep: #1d7a64;
+    --gm-text: var(--dark-color);
+    --gm-muted: #5b6470;
+    --gm-ink: 35, 41, 50;
+    --gm-surface: var(--pure-white);
+}
+
+@each $name, $pair in $arcade-games {
+    $a: nth($pair, 1);
+    $b: nth($pair, 2);
+    #{$arc}.#{$name} {
+        --acc-rgb: #{nth($a, 1)}, #{nth($a, 2)}, #{nth($a, 3)};
+        --acc2-rgb: #{nth($b, 1)}, #{nth($b, 2)}, #{nth($b, 3)};
+        --acc: #{rgb-of($a)};
+        --acc2: #{rgb-of($b)};
+        --acc-deep: #{mix(rgb-of($a), #0a0d1c, 45%)};
+    }
+}
+
+#{$arc} {
+    --acc2-rgb: 56, 189, 248;
+    --gm-text: #eef2fb;
+    --gm-muted: #97a3bf;
+    --gm-ink: 255, 255, 255;
+    --gm-surface: rgba(255, 255, 255, 0.06);
+    --gm-line: rgba(255, 255, 255, 0.09);
+    --gm-glass: rgba(255, 255, 255, 0.045);
+    isolation: isolate;
+    color: var(--gm-text);
+    border: 1px solid rgba(var(--acc-rgb), 0.28);
+    border-radius: 24px;
+    background:
+        linear-gradient(90deg, transparent, rgba(var(--acc-rgb), 0.9), rgba(var(--acc2-rgb), 0.9), transparent) top center / 70% 1px no-repeat,
+        radial-gradient(90% 55% at 50% -12%, rgba(var(--acc-rgb), 0.26), transparent 60%),
+        radial-gradient(70% 50% at 110% 110%, rgba(var(--acc2-rgb), 0.16), transparent 60%),
+        radial-gradient(60% 45% at -10% 100%, rgba(var(--acc-rgb), 0.1), transparent 60%),
+        linear-gradient(165deg, #0e1328, #080b19 60%, #0b0f22);
+    box-shadow:
+        0 30px 80px rgba(3, 6, 20, 0.55),
+        0 0 0 1px rgba(0, 0, 0, 0.3),
+        0 0 60px rgba(var(--acc-rgb), 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    backdrop-filter: none;
+
+    // dotted floor that fades out downwards
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        pointer-events: none;
+        background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+        background-size: 20px 20px;
+        -webkit-mask-image: linear-gradient(180deg, #000, transparent 55%);
+        mask-image: linear-gradient(180deg, #000, transparent 55%);
+    }
+
+    button {
+        font-family: inherit;
+    }
+
+    /* ------------------------------ shared bits ------------------------------ */
+    .scoreBoard {
+        gap: 10px;
+
+        .score {
+            position: relative;
+            padding: 12px 6px 10px;
+            border-radius: 16px;
+            overflow: hidden;
+            background: var(--gm-glass);
+            border: 1px solid var(--gm-line);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+
+            &::before {
+                content: '';
+                position: absolute;
+                left: 20%;
+                right: 20%;
+                top: 0;
+                height: 2px;
+                border-radius: 2px;
+                background: linear-gradient(90deg, transparent, var(--acc), transparent);
+                opacity: 0.8;
+            }
+
+            span {
+                font-size: 11px;
+                font-weight: 700;
+                letter-spacing: 0.1em;
+                text-transform: uppercase;
+                color: var(--gm-muted);
+            }
+
+            strong {
+                margin-top: 2px;
+                font-size: 26px;
+                font-weight: 800;
+                line-height: 1.15;
+                color: #fff;
+                font-variant-numeric: tabular-nums;
+                text-shadow: 0 0 18px rgba(var(--acc-rgb), 0.55);
+            }
+
+            &.x strong {
+                color: var(--acc);
+            }
+
+            &.o strong {
+                color: var(--acc2);
+                text-shadow: 0 0 18px rgba(var(--acc2-rgb), 0.55);
+            }
+        }
+    }
+
+    .status {
+        color: var(--gm-text);
+        font-size: 16px;
+        line-height: 1.55;
+
+        &.done {
+            color: var(--acc);
+            text-shadow: 0 0 16px rgba(var(--acc-rgb), 0.45);
+        }
+    }
+
+    .gameBtn {
+        padding: 12px 26px;
+        border-radius: 14px;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+        color: #070a17;
+        background: linear-gradient(100deg, var(--acc), var(--acc2));
+        box-shadow: 0 10px 28px rgba(var(--acc-rgb), 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+        transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+
+        @media (hover: hover) {
+            &:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 14px 34px rgba(var(--acc-rgb), 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+            }
+        }
+
+        &:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        &:disabled {
+            filter: grayscale(0.7) brightness(0.7);
+            box-shadow: none;
+        }
+
+        &.ghost {
+            color: var(--gm-text);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: none;
+
+            @media (hover: hover) {
+                &:hover {
+                    border-color: rgba(var(--acc-rgb), 0.5);
+                    box-shadow: 0 0 20px rgba(var(--acc-rgb), 0.2);
+                }
+            }
+        }
+
+        &.danger {
+            color: #fff;
+            background: linear-gradient(100deg, #ff5c72, #e5484d);
+            box-shadow: 0 10px 28px rgba(229, 72, 77, 0.35);
+        }
+    }
+
+    .modeSwitch {
+        padding: 4px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--gm-line);
+
+        button {
+            border-radius: 10px;
+            font-weight: 600;
+            color: var(--gm-muted);
+
+            &:hover {
+                color: var(--gm-text);
+            }
+
+            &.active {
+                color: #070a17;
+                background: linear-gradient(100deg, var(--acc), var(--acc2));
+                box-shadow: 0 4px 16px rgba(var(--acc-rgb), 0.4);
+            }
+        }
+    }
+
+    .timeBar {
+        height: 8px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.08);
+        overflow: hidden;
+
+        span,
+        div,
+        i {
+            border-radius: inherit;
+            background: linear-gradient(90deg, var(--acc2), var(--acc));
+            box-shadow: 0 0 12px rgba(var(--acc-rgb), 0.7);
+        }
+    }
+
+    input,
+    select,
+    textarea {
+        color-scheme: dark;
+    }
+
+    .typeInput,
+    .guessInput,
+    .bsInput,
+    .drInput {
+        color: var(--gm-text);
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(255, 255, 255, 0.14);
+
+        &::placeholder {
+            color: var(--gm-muted);
+        }
+
+        &:focus {
+            border-color: var(--acc);
+            box-shadow: 0 0 0 3px rgba(var(--acc-rgb), 0.22);
+            outline: none;
+        }
+    }
+}
+
+/* ------------------------------ per game ------------------------------ */
+
+#{$arc}.ticTacToe .board {
+    gap: 12px;
+
+    .cell {
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.04);
+        box-shadow: inset 0 0 0 1px var(--gm-line), inset 0 -10px 24px rgba(0, 0, 0, 0.25);
+
+        @media (hover: hover) {
+            &:not(:disabled):hover {
+                background: rgba(var(--acc-rgb), 0.1);
+                box-shadow: inset 0 0 0 1px rgba(var(--acc-rgb), 0.45), 0 0 24px rgba(var(--acc-rgb), 0.18);
+            }
+        }
+
+        &.x {
+            color: var(--acc);
+            text-shadow: 0 0 14px rgba(var(--acc-rgb), 0.9), 0 0 32px rgba(var(--acc-rgb), 0.5);
+        }
+
+        &.o {
+            color: var(--acc2);
+            text-shadow: 0 0 14px rgba(var(--acc2-rgb), 0.9), 0 0 32px rgba(var(--acc2-rgb), 0.5);
+        }
+
+        &.win {
+            color: #070a17;
+            text-shadow: none;
+            background: linear-gradient(140deg, var(--acc), var(--acc2));
+            box-shadow: 0 0 30px rgba(var(--acc-rgb), 0.6);
+            animation: arcPulse 1s ease-in-out infinite alternate;
+        }
+    }
+}
+
+#{$arc}.memoryMatch .memoryGrid .memoryCard {
+    .back {
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        background:
+            radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.25) 0 10%, transparent 11%),
+            repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.07) 0 6px, transparent 6px 12px),
+            linear-gradient(140deg, var(--acc), var(--acc2));
+        box-shadow: 0 8px 20px rgba(var(--acc-rgb), 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .front {
+        color: var(--gm-text);
+        background: linear-gradient(160deg, #19203b, #10152b);
+        border: 1px solid rgba(var(--acc-rgb), 0.35);
+    }
+
+    &.matched .front {
+        color: #070a17;
+        background: linear-gradient(140deg, var(--acc), var(--acc2));
+        box-shadow: 0 0 22px rgba(var(--acc-rgb), 0.55);
+    }
+}
+
+#{$arc}.bugSmash {
+    .hole {
+        background: radial-gradient(circle at 50% 62%, #03050d 0 38%, #161d3a 64%, #26305a 100%);
+        box-shadow: inset 0 10px 18px rgba(0, 0, 0, 0.75), 0 0 0 2px rgba(var(--acc-rgb), 0.28), 0 0 22px rgba(var(--acc-rgb), 0.12);
+
+        &.hit {
+            box-shadow: inset 0 8px 18px rgba(0, 0, 0, 0.8), 0 0 0 2px var(--acc), 0 0 26px rgba(var(--acc-rgb), 0.55);
+        }
+
+        &.oops {
+            box-shadow: inset 0 8px 18px rgba(0, 0, 0, 0.8), 0 0 0 2px #ff5c72, 0 0 26px rgba(255, 92, 114, 0.55);
+        }
+    }
+
+    .critter.bug {
+        filter: drop-shadow(0 0 10px rgba(var(--acc-rgb), 0.8));
+    }
+
+    .critter.feature {
+        filter: drop-shadow(0 0 10px rgba(var(--acc2-rgb), 0.8));
+    }
+}
+
+#{$arc}.codeSnake {
+    .snakeBoard {
+        background-color: #060914;
+        background-image:
+            linear-gradient(rgba(var(--acc-rgb), 0.06) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(var(--acc-rgb), 0.06) 1px, transparent 1px);
+        background-size: calc(100% / 16) calc(100% / 16);
+        border: 1px solid rgba(var(--acc-rgb), 0.35);
+        box-shadow: 0 0 30px rgba(var(--acc-rgb), 0.15), inset 0 0 40px rgba(0, 0, 0, 0.6);
+    }
+
+    .snakeCell {
+        &.body {
+            background: var(--acc);
+            box-shadow: 0 0 8px rgba(var(--acc-rgb), 0.7);
+        }
+
+        &.head {
+            background: #fff;
+            box-shadow: 0 0 12px var(--acc), 0 0 24px rgba(var(--acc-rgb), 0.7);
+        }
+    }
+
+    .food {
+        color: var(--acc2);
+        text-shadow: 0 0 10px var(--acc2);
+    }
+
+    .dPad button {
+        color: var(--gm-text);
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid var(--gm-line);
+
+        &:active {
+            background: rgba(var(--acc-rgb), 0.25);
+        }
+    }
+}
+
+#{$arc}.speedTyper,
+#{$arc}.wordUnscramble,
+#{$arc}.devQuiz {
+    .wordBox {
+        background: rgba(0, 0, 0, 0.25);
+        border: 1px solid var(--gm-line);
+        box-shadow: inset 0 0 30px rgba(var(--acc-rgb), 0.08);
+
+        .current {
+            color: #fff;
+            text-shadow: 0 0 18px rgba(var(--acc-rgb), 0.45);
+        }
+
+        .ok {
+            color: var(--acc);
+        }
+
+        .caret {
+            background: var(--acc);
+            box-shadow: 0 0 10px var(--acc);
+        }
+    }
+}
+
+#{$arc}.patternRecall {
+    .pad {
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        filter: saturate(1.3) brightness(0.55);
+        box-shadow: inset 0 -12px 30px rgba(0, 0, 0, 0.35);
+        transition: filter 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease;
+
+        &.lit {
+            filter: saturate(1.4) brightness(1.15);
+            box-shadow: 0 0 34px currentColor, 0 0 60px rgba(255, 255, 255, 0.25);
+            transform: scale(1.04);
+        }
+
+        &.wrong {
+            filter: none;
+            box-shadow: 0 0 34px #ff5c72;
+        }
+    }
+
+    .pads.input .pad:not(.lit):not(.wrong) {
+        filter: saturate(1.3) brightness(0.8);
+    }
+
+    .soundBtn {
+        color: var(--gm-text);
+    }
+}
+
+#{$arc}.reactionTime {
+    .reactionPad {
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        color: #fff;
+        background: radial-gradient(circle at 50% 40%, rgba(var(--acc2-rgb), 0.55), rgba(var(--acc2-rgb), 0.18) 70%);
+        box-shadow: 0 0 40px rgba(var(--acc2-rgb), 0.3), inset 0 0 60px rgba(0, 0, 0, 0.35);
+        text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+
+        &.waiting {
+            background: radial-gradient(circle at 50% 40%, rgba(255, 92, 114, 0.7), rgba(229, 72, 77, 0.25) 70%);
+            box-shadow: 0 0 40px rgba(255, 92, 114, 0.35), inset 0 0 60px rgba(0, 0, 0, 0.35);
+        }
+
+        &.ready {
+            color: #04140d;
+            text-shadow: none;
+            background: radial-gradient(circle at 50% 40%, #8bffcf, var(--acc) 70%);
+            box-shadow: 0 0 70px rgba(var(--acc-rgb), 0.7);
+        }
+
+        &.early {
+            background: radial-gradient(circle at 50% 40%, rgba(251, 191, 36, 0.75), rgba(224, 161, 0, 0.3) 70%);
+            box-shadow: 0 0 40px rgba(251, 191, 36, 0.35);
+        }
+    }
+
+    .recentTimes span {
+        border: 1px solid var(--gm-line);
+
+        &.best {
+            color: #04140d;
+            box-shadow: 0 0 14px rgba(var(--acc-rgb), 0.6);
+        }
+    }
+}
+
+#{$arc}.numberSlide .slideBoard {
+    padding: 8px;
+    border-radius: 18px;
+    background:
+        repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.025) 0 8px, transparent 8px 16px),
+        rgba(0, 0, 0, 0.25);
+    box-shadow: inset 0 0 0 1px var(--gm-line), inset 0 10px 30px rgba(0, 0, 0, 0.4);
+
+    .slideTile {
+        color: var(--gm-text);
+        background: linear-gradient(160deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03));
+        border: 1px solid rgba(var(--acc-rgb), 0.35);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 6px 14px rgba(0, 0, 0, 0.3);
+
+        &.home {
+            color: #170a02;
+            background: linear-gradient(150deg, var(--acc2), var(--acc));
+            border-color: transparent;
+            box-shadow: 0 0 18px rgba(var(--acc-rgb), 0.45);
+
+            span {
+                color: inherit;
+            }
+        }
+    }
+}
+
+#{$arc}.devQuiz .quizOption {
+    color: var(--gm-text);
+    background: rgba(255, 255, 255, 0.045);
+    border-color: var(--gm-line);
+
+    &:not(:disabled):hover {
+        border-color: rgba(var(--acc-rgb), 0.6);
+        background: rgba(var(--acc-rgb), 0.1);
+        box-shadow: 0 0 20px rgba(var(--acc-rgb), 0.18);
+    }
+
+    &.right {
+        color: #04140d;
+        background: #34d399;
+        border-color: #34d399;
+        box-shadow: 0 0 22px rgba(52, 211, 153, 0.5);
+    }
+
+    &.wrong {
+        color: #fff;
+        background: rgba(255, 92, 114, 0.25);
+        border-color: #ff5c72;
+    }
+}
+
+#{$arc}.wordUnscramble .letterTiles span {
+    color: #120f02;
+    background: linear-gradient(160deg, #fff3b0, var(--acc));
+    border-color: transparent;
+    box-shadow: 0 4px 0 var(--acc-deep), 0 0 18px rgba(var(--acc-rgb), 0.35);
+}
+
+#{$arc}.wordGuess {
+    .guessTile {
+        color: var(--gm-text);
+        background: rgba(255, 255, 255, 0.03);
+        border-color: rgba(255, 255, 255, 0.14);
+
+        &.filled {
+            border-color: rgba(var(--acc2-rgb), 0.7);
+            box-shadow: 0 0 12px rgba(var(--acc2-rgb), 0.25);
+        }
+
+        &.correct {
+            color: #04140d;
+            background: #34d399;
+            border-color: #34d399;
+            box-shadow: 0 0 16px rgba(52, 211, 153, 0.5);
+        }
+
+        &.present {
+            color: #1a1200;
+            background: #fbbf24;
+            border-color: #fbbf24;
+            box-shadow: 0 0 16px rgba(251, 191, 36, 0.45);
+        }
+
+        &.absent {
+            color: var(--gm-muted);
+            background: rgba(255, 255, 255, 0.07);
+            border-color: transparent;
+        }
+    }
+
+    .key {
+        color: var(--gm-text);
+        background: rgba(255, 255, 255, 0.08);
+
+        &.correct {
+            color: #04140d;
+            background: #34d399;
+        }
+
+        &.present {
+            color: #1a1200;
+            background: #fbbf24;
+        }
+
+        &.absent {
+            color: rgba(255, 255, 255, 0.35);
+            background: rgba(255, 255, 255, 0.03);
+        }
+    }
+}
+
+#{$arc}.techMerge {
+    .lvl-1 { --tier: #94a3b8; }
+    .lvl-9 { --tier: #f8fafc; }
+
+    .mergeBoard {
+        background: rgba(0, 0, 0, 0.3);
+        box-shadow: inset 0 0 0 1px var(--gm-line), inset 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .mergeCell {
+        background: rgba(255, 255, 255, 0.04);
+    }
+
+    .mergeTile {
+        box-shadow: 0 0 16px color-mix(in srgb, var(--tier) 55%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+
+        &.lvl-9 {
+            color: #0a0d1c;
+        }
+    }
+}
+
+#{$arc}.stackTower .gameCanvas,
+#{$arc}.packetRunner .gameCanvas {
+    background:
+        radial-gradient(80% 60% at 50% 0%, rgba(var(--acc-rgb), 0.16), transparent 70%),
+        linear-gradient(180deg, #0a0e20, #060912);
+    border: 1px solid rgba(var(--acc-rgb), 0.3);
+    box-shadow: 0 0 30px rgba(var(--acc-rgb), 0.15), inset 0 0 40px rgba(0, 0, 0, 0.5);
+}
+
+@keyframes arcPulse {
+    from {
+        box-shadow: 0 0 18px rgba(var(--acc-rgb), 0.45);
+    }
+
+    to {
+        box-shadow: 0 0 40px rgba(var(--acc-rgb), 0.85);
+    }
+}
+
+#{$arc}.deployRush {
+    .drBoard {
+        .drTrack {
+            stroke: rgba(var(--acc-rgb), 0.22);
+        }
+
+        .drNode {
+            fill: #18203d;
+            stroke: rgba(var(--acc-rgb), 0.6);
+            stroke-width: 2;
+        }
+
+        .drGoal {
+            circle {
+                filter: drop-shadow(0 0 10px rgba(var(--acc-rgb), 0.8));
+            }
+
+            text {
+                fill: #04140f;
+            }
+        }
+
+        .drFirewall {
+            filter: drop-shadow(0 0 6px rgba(255, 92, 114, 0.6));
+        }
+    }
+
+    .drDie rect {
+        fill: #161d36;
+        filter: drop-shadow(0 0 8px rgba(var(--acc-rgb), 0.35));
+    }
+}
