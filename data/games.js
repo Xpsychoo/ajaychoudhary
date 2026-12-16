@@ -1,9 +1,29 @@
-import { Brain, Bug, ChessKnight, CircleHelp, Combine, Dices, Grid3x3, Keyboard, Layers, Lightbulb, Puzzle, Send, Shuffle, SpellCheck, Swords, Worm, Zap } from 'lucide-react';
+import { Brain, Bug, ChessKnight, Piano, CircleHelp, Combine, Dices, Grid3x3, Keyboard, Layers, Lightbulb, Puzzle, Send, Shuffle, SpellCheck, Swords, Worm, Zap } from 'lucide-react';
+
+/** Sections on /games, in display order. `hue` tints the section and its cards. */
+export const categories = [
+    { key: 'friends', name: 'Play with friends', blurb: 'Same screen or online on separate devices', hue: 160 },
+    { key: 'arcade', name: 'Arcade & rhythm', blurb: 'Reflexes, timing and high scores', hue: 320 },
+    { key: 'brain', name: 'Brain & puzzle', blurb: 'Memory, logic and a bit of planning', hue: 265 },
+    { key: 'words', name: 'Words & trivia', blurb: 'Typing, vocab and dev know-how', hue: 40 },
+];
 
 /** Each game lives at /games/<slug>. Add a page in pages/games/ and an entry here to list a new one. */
 export const games = [
     {
+        slug: 'neon-keys',
+        category: 'arcade',
+        tags: ['Music', 'Touch & keys'],
+        isNew: true,
+        name: 'Neon Keys',
+        Icon: Piano,
+        tagline: 'Tap the beat',
+        description: 'A piano rhythm game: tap the falling tiles in order and the melody plays under your fingers. Hold the long notes and chase three stars.',
+    },
+    {
         slug: 'tic-tac-toe',
+        category: 'friends',
+        tags: ['vs CPU','Same screen'],
         name: 'Tic Tac Toe',
         Icon: Grid3x3,
         tagline: 'Classic X vs O',
@@ -11,6 +31,8 @@ export const games = [
     },
     {
         slug: 'memory-match',
+        category: 'brain',
+        tags: [],
         name: 'Memory Match',
         Icon: Brain,
         tagline: 'Flip & find pairs',
@@ -18,6 +40,8 @@ export const games = [
     },
     {
         slug: 'bug-smash',
+        category: 'arcade',
+        tags: [],
         name: 'Bug Smash',
         Icon: Bug,
         tagline: 'Quick reflexes',
@@ -25,6 +49,8 @@ export const games = [
     },
     {
         slug: 'code-snake',
+        category: 'arcade',
+        tags: [],
         name: 'Code Snake',
         Icon: Worm,
         tagline: 'Eat, grow, survive',
@@ -32,6 +58,8 @@ export const games = [
     },
     {
         slug: 'speed-typer',
+        category: 'words',
+        tags: [],
         name: 'Speed Typer',
         Icon: Keyboard,
         tagline: '30-second sprint',
@@ -39,6 +67,8 @@ export const games = [
     },
     {
         slug: 'pattern-recall',
+        category: 'brain',
+        tags: [],
         name: 'Pattern Recall',
         Icon: Lightbulb,
         tagline: 'Test your memory',
@@ -46,6 +76,8 @@ export const games = [
     },
     {
         slug: 'reaction-time',
+        category: 'arcade',
+        tags: [],
         name: 'Reaction Time',
         Icon: Zap,
         tagline: 'Test your reflexes',
@@ -53,6 +85,8 @@ export const games = [
     },
     {
         slug: 'number-slide',
+        category: 'brain',
+        tags: [],
         name: 'Number Slide',
         Icon: Puzzle,
         tagline: 'Sliding puzzle',
@@ -60,6 +94,8 @@ export const games = [
     },
     {
         slug: 'dev-quiz',
+        category: 'words',
+        tags: [],
         name: 'Dev Quiz',
         Icon: CircleHelp,
         tagline: '10 quick questions',
@@ -67,6 +103,8 @@ export const games = [
     },
     {
         slug: 'word-unscramble',
+        category: 'words',
+        tags: [],
         name: 'Word Unscramble',
         Icon: Shuffle,
         tagline: '60-second word hunt',
@@ -74,6 +112,8 @@ export const games = [
     },
     {
         slug: 'word-guess',
+        category: 'words',
+        tags: [],
         name: 'Word Guess',
         Icon: SpellCheck,
         tagline: 'Five letters, six tries',
@@ -81,6 +121,8 @@ export const games = [
     },
     {
         slug: 'tech-merge',
+        category: 'brain',
+        tags: [],
         name: 'Tech Merge',
         Icon: Combine,
         tagline: 'Idea to unicorn',
@@ -88,6 +130,8 @@ export const games = [
     },
     {
         slug: 'stack-tower',
+        category: 'arcade',
+        tags: [],
         name: 'Stack Overflow Tower',
         Icon: Layers,
         tagline: 'Build the tallest stack',
@@ -95,6 +139,8 @@ export const games = [
     },
     {
         slug: 'packet-runner',
+        category: 'arcade',
+        tags: [],
         name: 'Packet Runner',
         Icon: Send,
         tagline: 'Endless network run',
@@ -102,6 +148,8 @@ export const games = [
     },
     {
         slug: 'battle-arena',
+        category: 'arcade',
+        tags: ['Simulator'],
         name: 'Battle Arena',
         Icon: Swords,
         tagline: 'Physics battle simulator',
@@ -109,6 +157,8 @@ export const games = [
     },
     {
         slug: 'deploy-rush',
+        category: 'friends',
+        tags: ['2–4 players','Online'],
         name: 'Deploy Rush',
         Icon: Dices,
         tagline: 'Multiplayer dice race',
@@ -116,6 +166,9 @@ export const games = [
     },
     {
         slug: 'chess',
+        isNew: true,
+        category: 'friends',
+        tags: ['Bot','Online'],
         name: 'Chess',
         Icon: ChessKnight,
         tagline: 'Bot, local or online',
