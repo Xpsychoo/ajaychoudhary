@@ -1,0 +1,544 @@
+/* ==========================================================================
+   Data Dash: the endless runner. The canvas draws the world; this styles the
+   frame around it, the HUD and the start / pause / game-over screens.
+   ========================================================================== */
+
+$dd-font: Outfit, system-ui, sans-serif;
+$dd-cyan: #7cf8ff;
+$dd-pink: #ff5fa2;
+$dd-gold: #ffd166;
+$dd-red: #ff5f7e;
+
+.main-wrapper .gameCard.dataDash {
+    max-width: 600px;
+    width: 100%;
+    padding: 0;
+    gap: 12px;
+    align-items: stretch;
+    color: #eef1ff;
+    font-family: $dd-font;
+
+    button {
+        font-family: inherit;
+    }
+}
+
+.ddStage {
+    position: relative;
+    // fit the screen under the game bar: height leads, width follows at 3:4
+    align-self: center;
+    height: min(800px, calc(100vh - 290px));
+    height: min(800px, calc(100svh - 290px));
+    min-height: 440px;
+    aspect-ratio: 3 / 4;
+    max-width: 100%;
+    border-radius: 22px;
+    overflow: hidden;
+    isolation: isolate;
+    background: #070818;
+    border: 1px solid rgba(124, 248, 255, 0.22);
+    box-shadow:
+        0 30px 90px rgba(4, 3, 20, 0.65),
+        0 0 0 1px rgba(255, 95, 162, 0.08),
+        0 0 60px rgba(124, 248, 255, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+
+    // swipes must not scroll the page while a run is on
+    &.play,
+    &.paused {
+        touch-action: none;
+    }
+}
+
+.ddCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* ------------------------------ HUD ------------------------------ */
+.ddHud {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    padding: 14px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto 1fr;
+    align-content: start;
+    gap: 8px;
+}
+
+.ddScore {
+    display: flex;
+    flex-direction: column;
+    line-height: 1;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+
+    small {
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: rgba(124, 248, 255, 0.8);
+    }
+
+    b {
+        margin-top: 4px;
+        font-size: 30px;
+        font-weight: 900;
+        font-variant-numeric: tabular-nums;
+        color: #fff;
+    }
+
+    em {
+        align-self: flex-start;
+        margin-top: 6px;
+        padding: 3px 8px;
+        border-radius: 999px;
+        font-style: normal;
+        font-size: 12px;
+        font-weight: 900;
+        color: #1d1300;
+        background: $dd-gold;
+        box-shadow: 0 0 16px rgba(255, 209, 102, 0.6);
+        animation: ddPulse 0.9s ease-in-out infinite;
+    }
+}
+
+.ddTop {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ddBits {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
+    font-weight: 900;
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+    color: $dd-gold;
+    background: rgba(8, 10, 30, 0.7);
+    border: 1px solid rgba(255, 209, 102, 0.35);
+
+    svg {
+        width: 16px;
+        height: 16px;
+        fill: rgba(255, 209, 102, 0.35);
+    }
+}
+
+.ddIcon {
+    pointer-events: auto;
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: #dfe5ff;
+    background: rgba(8, 10, 30, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s, transform 0.15s;
+
+    svg {
+        width: 17px;
+        height: 17px;
+    }
+
+    &:hover {
+        color: $dd-cyan;
+        border-color: rgba(124, 248, 255, 0.6);
+    }
+
+    &:active {
+        transform: scale(0.92);
+    }
+
+    &:focus-visible {
+        outline: 2px solid $dd-cyan;
+        outline-offset: 2px;
+    }
+}
+
+.ddPowers {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 8px;
+}
+
+.ddPow {
+    --c: #{$dd-cyan};
+    position: relative;
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: var(--c);
+    // ring drains as the power-up runs out
+    background:
+        radial-gradient(closest-side, rgba(8, 10, 30, 0.92) 78%, transparent 80%),
+        conic-gradient(var(--c) calc(var(--p, 1) * 360deg), rgba(255, 255, 255, 0.1) 0);
+    box-shadow: 0 0 14px color-mix(in srgb, var(--c) 40%, transparent);
+
+    svg {
+        width: 17px;
+        height: 17px;
+    }
+
+    &.magnet {
+        --c: #{$dd-pink};
+    }
+
+    &.x2 {
+        --c: #{$dd-gold};
+    }
+}
+
+/* ------------------------------ overlays ------------------------------ */
+.ddOverlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 24px;
+    text-align: center;
+    background:
+        radial-gradient(70% 50% at 50% 45%, rgba(7, 8, 24, 0.55), rgba(7, 8, 24, 0.2) 70%, transparent),
+        linear-gradient(180deg, rgba(5, 5, 18, 0.15), rgba(5, 5, 18, 0.65));
+    animation: ddIn 0.35s ease both;
+
+    &.dim {
+        background: rgba(5, 5, 18, 0.72);
+        backdrop-filter: blur(3px);
+    }
+}
+
+.ddEyebrow {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: $dd-cyan;
+
+    &.danger {
+        color: $dd-red;
+    }
+}
+
+.ddLogo {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    line-height: 0.86;
+    font-size: clamp(52px, 13vw, 78px);
+    font-weight: 900;
+    font-style: italic;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+
+    span {
+        padding: 0 0.12em;
+    }
+
+    span:first-child {
+        color: transparent;
+        -webkit-text-stroke: 2px $dd-cyan;
+        filter: drop-shadow(0 0 12px rgba(124, 248, 255, 0.5));
+    }
+
+    span:last-child {
+        background: linear-gradient(90deg, $dd-cyan, $dd-pink 60%, $dd-gold);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        filter: drop-shadow(0 4px 18px rgba(255, 95, 162, 0.45));
+    }
+}
+
+.ddLead {
+    margin: 0;
+    max-width: 340px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #b9c0e3;
+}
+
+.ddHow {
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+
+    li {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px 6px 6px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 700;
+        color: #dfe5ff;
+        background: rgba(8, 10, 30, 0.75);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .k {
+        display: inline-flex;
+        gap: 2px;
+        padding: 4px 6px;
+        border-radius: 999px;
+        color: $dd-cyan;
+        background: rgba(124, 248, 255, 0.12);
+
+        svg {
+            width: 14px;
+            height: 14px;
+        }
+    }
+}
+
+.ddTouch {
+    display: none;
+    margin: 0;
+    font-size: 13px;
+    color: #9aa3c7;
+}
+
+.ddBtn {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 22px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 800;
+    color: #eef1ff;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.2s, border-color 0.2s;
+
+    svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    &:hover {
+        border-color: rgba(124, 248, 255, 0.6);
+        transform: translateY(-2px);
+    }
+
+    &:active {
+        transform: scale(0.97);
+    }
+
+    &:focus-visible {
+        outline: 2px solid $dd-cyan;
+        outline-offset: 3px;
+    }
+
+    &.primary {
+        min-width: 190px;
+        color: #071018;
+        border-color: transparent;
+        background: linear-gradient(100deg, $dd-cyan, #8fb7ff 50%, $dd-pink);
+        box-shadow: 0 10px 30px rgba(124, 248, 255, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.2) inset;
+
+        &:hover {
+            box-shadow: 0 14px 40px rgba(255, 95, 162, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.3) inset;
+        }
+    }
+}
+
+.ddOverlay > .ddBtn.primary {
+    margin-top: 6px;
+}
+
+.ddBest {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 800;
+    color: $dd-gold;
+
+    svg {
+        width: 15px;
+        height: 15px;
+    }
+}
+
+.ddHead {
+    margin: 0;
+    font-size: 38px;
+    font-weight: 900;
+    font-style: italic;
+    text-transform: uppercase;
+    color: #fff;
+
+    &.win {
+        padding: 0 0.12em;
+        background: linear-gradient(90deg, $dd-gold, $dd-pink);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+}
+
+.ddFinal {
+    font-size: 64px;
+    line-height: 1;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    color: #fff;
+    text-shadow: 0 0 30px rgba(124, 248, 255, 0.45);
+}
+
+.ddStats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    width: min(100%, 360px);
+
+    div {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 10px 6px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    b {
+        font-size: 18px;
+        font-weight: 900;
+        font-variant-numeric: tabular-nums;
+    }
+
+    small {
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: #9aa3c7;
+    }
+}
+
+.ddActions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 6px;
+}
+
+.ddHint {
+    font-size: 12px;
+    color: #7e88b3;
+}
+
+.ddKeys {
+    margin: 0;
+    text-align: center;
+    font-size: 13px;
+    color: #97a3bf;
+
+    kbd {
+        display: inline-block;
+        min-width: 22px;
+        padding: 1px 6px;
+        border-radius: 6px;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 700;
+        color: #dfe5ff;
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-bottom-width: 2px;
+    }
+}
+
+@keyframes ddIn {
+    from {
+        opacity: 0;
+        transform: scale(1.03);
+    }
+}
+
+@keyframes ddPulse {
+    50% {
+        transform: scale(1.12);
+    }
+}
+
+// touch screens: swipe hint instead of the keyboard row
+@media (hover: none) and (pointer: coarse) {
+    .ddTouch {
+        display: block;
+    }
+
+    .ddHow,
+    .ddKeys {
+        display: none;
+    }
+}
+
+@media (max-width: 640px) {
+    .ddStage {
+        width: 100%;
+        border-radius: 18px;
+        height: min(680px, calc(100svh - 230px));
+        min-height: 440px;
+    }
+
+    .ddLead {
+        font-size: 13px;
+    }
+
+    .ddScore b {
+        font-size: 26px;
+    }
+
+    .ddFinal {
+        font-size: 52px;
+    }
+
+    .ddHead {
+        font-size: 32px;
+    }
+}
+
+@media (max-height: 640px) {
+    .ddLead {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ddOverlay,
+    .ddScore em {
+        animation: none;
+    }
+}

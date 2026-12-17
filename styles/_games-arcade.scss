@@ -21,6 +21,7 @@ $arcade-games: (
     techMerge: ((56, 189, 248), (167, 139, 250)),
     stackTower: ((232, 121, 249), (56, 189, 248)),
     packetRunner: ((34, 211, 238), (167, 139, 250)),
+    dataDash: ((34, 211, 238), (255, 95, 162)),
     battleArena: ((251, 113, 133), (251, 191, 36)),
     deployRush: ((45, 212, 191), (56, 189, 248)),
 );
@@ -29,7 +30,7 @@ $arcade-games: (
     @return rgb(nth($list, 1), nth($list, 2), nth($list, 3));
 }
 
-$arc: '.main-wrapper .gameCard:not(.chess):not(.neonKeys)';
+$arc: '.main-wrapper .gameCard:not(.chess):not(.neonKeys):not(.dataDash)';
 
 // tokens with sensible defaults for any game card
 .gameCard {

@@ -1,4 +1,4 @@
-import { Brain, Bug, ChessKnight, Piano, CircleHelp, Combine, Dices, Grid3x3, Keyboard, Layers, Lightbulb, Puzzle, Send, Shuffle, SpellCheck, Swords, Worm, Zap } from 'lucide-react';
+import { Brain, Bug, ChessKnight, Footprints, Piano, CircleHelp, Combine, Dices, Grid3x3, Keyboard, Layers, Lightbulb, Puzzle, Send, Shuffle, SpellCheck, Swords, Worm, Zap } from 'lucide-react';
 
 /** Sections on /games, in display order. `hue` tints the section and its cards. */
 export const categories = [
@@ -10,6 +10,16 @@ export const categories = [
 
 /** Each game lives at /games/<slug>. Add a page in pages/games/ and an entry here to list a new one. */
 export const games = [
+    {
+        slug: 'data-dash',
+        category: 'arcade',
+        tags: ['3 lanes', 'Swipe & keys'],
+        isNew: true,
+        name: 'Data Dash',
+        Icon: Footprints,
+        tagline: 'Swipe, jump, slide',
+        description: 'An endless three-lane runner on a neon data highway. Switch lanes, jump the firewalls, slide under the gates and grab bits as the speed climbs.',
+    },
     {
         slug: 'neon-keys',
         category: 'arcade',
@@ -166,7 +176,6 @@ export const games = [
     },
     {
         slug: 'chess',
-        isNew: true,
         category: 'friends',
         tags: ['Bot','Online'],
         name: 'Chess',
