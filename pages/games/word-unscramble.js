@@ -8,15 +8,7 @@ export default function WordUnscramblePage() {
       description="Unscramble as many coding words as you can in 60 seconds."
       back={{ href: '/games', label: 'All games' }}
     >
-      <section className="homeSecHead">
-        <div className="main-head">
-          <h1 className="head text-center">
-            <span className="text-green">Word</span> Unscramble
-          </h1>
-          <h5 className="sub_head text-center">
-            Untangle the <span className="text-green text-cursive">letters</span>
-          </h5>
-        </div>
+      <section className="arcStage">
         <WordUnscramble />
       </section>
     </GameLayout>
