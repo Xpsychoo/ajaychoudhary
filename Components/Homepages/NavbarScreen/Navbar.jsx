@@ -1,12 +1,20 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useRouter } from 'next/router';
 import { navLinks } from '@/data/site';
-import { Command } from 'lucide-react';
+import { Command, Gamepad2 } from 'lucide-react';
 import ThemePicker from './ThemePicker';
 import { openCommandPalette } from '@/Components/Effects/CommandPalette';
 
 const sectionId = (href) => href.split('#')[1];
+
+// The homepage sections plus the arcade. Games is added here rather than in data/site.js because the
+// command menu and terminal treat every navLinks entry as a section to scroll to.
+const LINKS = [
+    ...navLinks.map((link) => ({ ...link, id: sectionId(link.href) })),
+    { href: '/games', label: 'Games', id: 'games', Icon: Gamepad2 },
+];
 
 // useLayoutEffect warns during SSR; fall back to useEffect on the server.
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
@@ -93,19 +101,19 @@ const DesktopLinks = ({ activeId }) => {
                 style={pill ? { transform: `translateX(${pill.left}px)`, width: pill.width } : undefined}
             />
             <ul className="navlinks">
-                {navLinks.map(({ href, label }) => {
-                    const id = sectionId(href);
-                    return (
-                        <li
-                            key={href}
-                            data-id={id}
-                            className={`list-item text-capitalize ${id === targetId ? 'active' : ''}`}
-                            onMouseEnter={() => setHoverId(id)}
-                        >
-                            <Link href={href} aria-current={id === activeId ? 'location' : undefined}>{label}</Link>
-                        </li>
-                    );
-                })}
+                {LINKS.map(({ href, label, id, Icon }) => (
+                    <li
+                        key={href}
+                        data-id={id}
+                        className={`list-item text-capitalize ${id === targetId ? 'active' : ''} ${Icon ? 'withIcon' : ''}`}
+                        onMouseEnter={() => setHoverId(id)}
+                    >
+                        <Link href={href} aria-current={id === activeId ? (id === 'games' ? 'page' : 'location') : undefined}>
+                            {Icon && <Icon aria-hidden="true" />}
+                            {label}
+                        </Link>
+                    </li>
+                ))}
             </ul>
         </div>
     );
@@ -127,8 +135,8 @@ const MobileMenu = ({ open, onClose, activeId }) => {
     return (
         <div className={`mobileMenu ${open ? 'open' : ''}`} id="mobile-menu" aria-hidden={!open} onClick={onClose}>
             <ul className="mobileLinks">
-                {navLinks.map(({ href, label }, i) => (
-                    <li key={href} style={{ '--i': i }} className={sectionId(href) === activeId ? 'active' : ''}>
+                {LINKS.map(({ href, label, id }, i) => (
+                    <li key={href} style={{ '--i': i }} className={id === activeId ? 'active' : ''}>
                         <Link href={href} onClick={onClose} tabIndex={open ? 0 : -1}>
                             <span className="num">{String(i + 1).padStart(2, '0')}</span>
                             {label}
@@ -163,9 +171,15 @@ const CommandTrigger = () => {
     );
 };
 
-const Navbar = () => {
+/**
+ * `tools` replaces the command-menu button and theme picker on the right, e.g. on the games pages,
+ * where the arcade has a fixed look and the command menu isn't mounted.
+ */
+const Navbar = ({ tools }) => {
     const [menuOpen, setMenuOpen] = useState(false);
-    const { scrolled, hidden, activeId } = useNavScroll();
+    const { scrolled, hidden, activeId: sectionActive } = useNavScroll();
+    const { pathname } = useRouter();
+    const activeId = pathname.startsWith('/games') ? 'games' : sectionActive;
     const closeMenu = useCallback(() => setMenuOpen(false), []);
 
     const navClass = ['navbar', scrolled && 'scrolled', hidden && !menuOpen && 'navHidden', menuOpen && 'menuOpen']
@@ -183,10 +197,10 @@ const Navbar = () => {
 
                 <DesktopLinks activeId={activeId} />
 
-                <CommandTrigger />
+                {tools === undefined && <CommandTrigger />}
 
                 <div className="theme-btns">
-                    <ThemePicker />
+                    {tools === undefined ? <ThemePicker /> : tools}
                 </div>
 
                 <div className="nav-toggler">

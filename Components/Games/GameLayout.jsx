@@ -2,8 +2,7 @@ import React, { useEffect, useState } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { useSelector } from 'react-redux';
-import { ArrowLeft, ArrowRight, Maximize2, Minimize2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Dices, Maximize2, Minimize2 } from 'lucide-react';
 import Navbar from '@/Components/Homepages/NavbarScreen/Navbar';
 import Footer from '@/Components/Homepages/Footer';
 import { categories, games } from '@/data/games';
@@ -75,6 +74,20 @@ const GameBar = ({ game, back }) => {
     );
 };
 
+/** Navbar button on games pages: jumps to a random game (never the one you're on). */
+const RandomGameButton = ({ current }) => {
+    const router = useRouter();
+    const go = () => {
+        const pool = games.filter((g) => g.slug !== current);
+        router.push(`/games/${pool[Math.floor(Math.random() * pool.length)].slug}`);
+    };
+    return (
+        <button type="button" className="arcDice" onClick={go} aria-label="Play a random game" title="Random game">
+            <Dices aria-hidden="true" />
+        </button>
+    );
+};
+
 /** Other games to jump to: same category first, then the rest. */
 const UpNext = ({ game }) => {
     const same = games.filter((g) => g.slug !== game.slug && g.category === game.category);
@@ -107,10 +120,19 @@ const UpNext = ({ game }) => {
 
 /** Shell for every /games page: the portfolio navbar on top of a full-screen arcade. */
 const GameLayout = ({ title, description, back = { href: '/', label: 'Back to portfolio' }, children }) => {
-    const theme = useSelector((state) => state.themeMode.value);
     const { pathname } = useRouter();
     const slug = pathname.split('/')[2];
     const game = games.find((g) => g.slug === slug);
+
+    // on the hub, calm the backdrop once the hero has scrolled away so the grid never runs through the list
+    const [calm, setCalm] = useState(false);
+    useEffect(() => {
+        if (game) return undefined;
+        const onScroll = () => setCalm(window.scrollY > window.innerHeight * 0.55);
+        onScroll();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => window.removeEventListener('scroll', onScroll);
+    }, [game]);
 
     return (
         <>
@@ -120,9 +142,10 @@ const GameLayout = ({ title, description, back = { href: '/', label: 'Back to po
                 <meta name="viewport" content="width=device-width, initial-scale=1" />
                 <link rel="icon" href="/favicon.ico" />
             </Head>
-            <div className={`${theme} main-wrapper arcadeShell ${game ? `isGame ${accentClass(game.slug)}` : 'isHub'}`}>
+            {/* always the dark site style here: the arcade looks the same whatever theme the visitor picked */}
+            <div className={`dark main-wrapper arcadeShell ${game ? `isGame ${accentClass(game.slug)}` : 'isHub'}${calm ? ' calm' : ''}`}>
                 <ArcadeBackdrop />
-                <Navbar />
+                <Navbar tools={<RandomGameButton current={slug} />} />
                 <main className="arcMain">
                     {game && <GameBar game={game} back={back} />}
                     {children}

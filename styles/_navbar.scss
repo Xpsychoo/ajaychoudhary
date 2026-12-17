@@ -94,6 +94,28 @@ $nav-ease: cubic-bezier(0.16, 1, 0.3, 1);
                 border-bottom: 0;
                 color: var(--pure-white);
             }
+
+            // the Games link carries a small gamepad in the accent colour
+            &.withIcon a {
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+
+                svg {
+                    width: 16px;
+                    height: 16px;
+                    color: var(--green-color);
+                    transition: color 0.3s ease, transform 0.3s ease;
+                }
+            }
+
+            &.withIcon:hover svg {
+                transform: rotate(-12deg) scale(1.1);
+            }
+
+            &.withIcon.active svg {
+                color: currentColor;
+            }
         }
     }
 
